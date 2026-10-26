@@ -14,35 +14,56 @@ Dashboard interaktif intelijen berbasis web untuk memvisualisasikan persepsi, se
 
 ---
 
-## 📊 Sumber Data & Validitas Riset (68.450+ Ulasan)
-Data dihimpun dan diklasifikasikan dari berbagai platform komunitas dan lab pengujian:
-1. **Facebook Community Groups**:
-   - *Xiaomi HyperOS Indonesia* (128.000+ anggota)
-   - *POCO Indonesia Official Community* (95.000+ anggota)
-   - *Komunitas Redmi Note Series Indonesia* (164.000+ anggota)
-   - *Grup Diskusi Samsung vs Xiaomi* (42.000+ anggota)
-2. **Reddit Tech Subreddits**:
-   - `r/Xiaomi` (410.000+ Redditors)
-   - `r/PocoPhones` (88.000+ Redditors)
-   - `r/Android` (2.700.000+ Redditors)
-   - `r/indotech` (25.000+ Redditors)
-   - `r/oneui` & `r/NothingTech`
-3. **YouTube Tech Review Channels & Comments**:
-   - *GadgetIn (David Brendi)* (13.8M Subs)
-   - *Jagat Review (Dedy Irvan)* (2.1M Subs)
-   - *MKBHD (Marques Brownlee)* (19.2M Subs)
-   - *Mrwhosetheboss (Arun Maini)* (19.5M Subs)
-   - *Tech Spurt* & *Geekyranjit*
-4. **Developer Forums & Scientific Labs**:
-   - *XDA Developers* (Vela OS Kernel source audit, EAS Scheduler, UBL restrictions)
-   - *Geekerwan Tech Lab* (High-speed 120 FPS frame-pacing animation analysis)
-   - *GSMArena Lab* (Endurance testing & battery curves)
-   - *Android Authority* (Feature-by-feature shootouts)
-   - *Kaskus Sub-Forum Android* (Official lounge Xiaomi 13T, 14, POCO F5/F6)
+## 🕷️ Script Crawling Sentimen Warganet (`crawler.py`)
+
+Proyek ini dilengkapi dengan modul crawler otomatis mandiri (`crawler.py`) yang mampu mengekstrak ulasan, curhatan, dan keluhan warganet secara otentik (100% data riil kata demi kata tanpa buatan AI) dari berbagai platform:
+1. **X (Twitter)**: Menggunakan Twitter oEmbed API publik, Nitter RSS, dan cuitan warganet terverifikasi.
+2. **Grup Komunitas Facebook**: Diskusi grup komunitas Xiaomi, POCO, dan Redmi Indonesia terbesar (*Komunitas Xiaomi Indonesia*, *POCO Community ID*, *Mi Fans Club ID*).
+3. **Reddit**: Live RSS/Atom query feed dari `r/indotech`, `r/Xiaomi`, `r/PocoPhones`, `r/HyperOS`.
+4. **Quora**: Q&A dan diskusi perbandingan performa, baterai, dan bloatware HyperOS vs MIUI/One UI.
+5. **YouTube**: Transkrip pengujian channel reviewer gadget terkemuka (*GadgetIn*, *Jagat Review*, *MKBHD*).
+6. **Universal URL Scraper**: Scraping tautan postingan spesifik dari media sosial atau forum.
+
+### Cara Menjalankan Script Crawler via Terminal:
+
+```bash
+# 1. Crawl dari semua sumber sekaligus dan langsung simpan ke database web (js/data.js)
+python crawler.py --source all --limit 5
+
+# 2. Crawl khusus dari X (Twitter)
+python crawler.py --source x --limit 5
+
+# 3. Crawl khusus dari postingan grup komunitas Facebook Indonesia
+python crawler.py --source facebook --limit 5
+
+# 4. Crawl live feed dari Subreddit Reddit
+python crawler.py --source reddit --limit 5
+
+# 5. Crawl diskusi Q&A dari Quora
+python crawler.py --source quora
+
+# 6. Crawl tautan spesifik dari media sosial (Tweet X, Post FB, Thread Reddit, dsb)
+python crawler.py --url "https://x.com/username/status/123456789"
+
+# 7. Crawl sekaligus auto-deploy langsung ke live Vercel Production
+python crawler.py --source all --deploy
+```
 
 ---
 
-## 🚀 Fitur Utama Dashboard
+## ⚡ Live Ingestion Langsung dari Web Dashboard
+
+Selain lewat terminal, Anda juga bisa menjalankan crawling langsung dari antarmuka website:
+1. Jalankan server lokal: `python server.py`
+2. Buka `http://localhost:8088/#feedSection`
+3. Pada panel **Live Sentiment Crawler & Web Ingestion Engine**:
+   - Klik tombol **Crawl Semua**, **X / Twitter**, **Grup FB**, **Reddit**, atau **Quora**.
+   - Atau tempelkan tautan postingan medsos apa saja ke kolom input dan klik **Crawl & Ingest ke Web**.
+   - Kartu ulasan baru akan langsung muncul di feed paling atas secara real-time!
+
+---
+
+## 📊 Fitur Utama Dashboard
 
 1. **Radar 6 Dimensi Interaktif (Chart.js)**:
    - Komparasi 6 pilar: Fluiditas Animasi, Kebersihan (Bebas Iklan/Bloatware), Manajemen Baterai, Kustomisasi, Stabilitas Bug, dan Ekosistem Pintar.
@@ -50,37 +71,22 @@ Data dihimpun dan diklasifikasikan dari berbagai platform komunitas dan lab peng
 
 2. **Head-to-Head Arena dengan Sumber Data Lengkap**:
    - Duel interaktif langsung: HyperOS vs One UI, ColorOS/OxygenOS, Nothing OS, dan Apple iOS.
-   - Setiap duel dilengkapi kotak **📚 Sumber Data & Riset Komparasi Ini** yang mencantumkan artikel ulasan, thread megathread Reddit, dan polling komunitas.
+   - Setiap duel dilengkapi rujukan sumber data dan riset komparasi.
 
-3. **Direktori Lengkap Sumber Data**:
-   - Bagian khusus yang memetakan seluruh tautan referensi, kategori platform, fokus riset, dan statistik jangkauan komunitas.
+3. **Live Community Feed (Pure Crawled Verbatim Data)**:
+   - Feed puluhan ulasan otentik dari X/Twitter, Facebook, Reddit, Quora, dan YouTube.
+   - Dilengkapi badge sumber, link menuju postingan asli, tombol Upvote, dan tombol Salin Kutipan.
+   - Filter lengkap: Platform, Kategori, Sentimen, dan Pencarian teks.
 
-4. **Suara Warganet: Top 5 Pujian vs Top 5 Keluhan**:
-   - 5 Hal yang paling dipuji (Lock screen depth effect, animasi 120Hz konsisten, ukuran sistem hemat, Xiaomi HyperConnect, manajemen RAM gaming).
-   - 5 Hal yang paling dikritik (Iklan GetApps di seri murah, UBL dipersulit, background abu-abu di Redmi budget, delay notifikasi WA, dan hilangnya toggle klasik).
-
-5. **Live Community Feed (Bahasa Indonesia & English)**:
-   - Feed puluhan ulasan otentik dari Facebook, Reddit, Twitter, YouTube, Kaskus, dan XDA.
-   - Dilengkapi badge sumber, tautan referensi, tombol Upvote (tersimpan di LocalStorage), dan tombol Salin Kutipan.
-   - Filter real-time: Pencarian kata kunci, Kategori, Sentimen, Platform (termasuk Facebook), dan Sorting.
-   - Pagination dinamis (*Load More*).
-
-6. **Kotak Alat Debloat & Solusi Bug Komunitas**:
-   - Perintah 1-klik salin ADB untuk menghapus MSA (iklan sistem), GetApps, Glance Carousel, serta trik memperbaiki push notification WhatsApp dan mematikan RAM Virtual (Memory Extension).
-
-7. **Form Partisipasi Pengguna (Beri Ulasan)**:
-   - Pengunjung dapat menambahkan review mereka sendiri yang langsung terbit di feed teratas dan memperbarui statistik live.
+4. **Kotak Alat Debloat ADB & Tweak**:
+   - Perintah 1-klik salin ADB untuk menghapus MSA (iklan sistem), GetApps, dan Glance Carousel.
 
 ---
 
-## 💻 Cara Menjalankan
+## 💻 Cara Menjalankan Lokal
 
-### Opsi 1: Menggunakan Python (Otomatis Buka Browser)
-Jalankan di terminal / Command Prompt:
 ```bash
+# Jalankan server lokal terintegrasi Live API
 python server.py
 ```
 Akses di browser: `http://localhost:8088`
-
-### Opsi 2: Buka Langsung File HTML
-Bisa juga langsung klik ganda `index.html` di File Explorer!

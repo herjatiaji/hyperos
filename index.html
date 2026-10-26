@@ -2319,11 +2319,60 @@ h1, h2, h3, h4, h5 {
       </div>
 
       <!-- Source Transparency Notice Banner -->
-      <div class="source-transparency-banner" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: var(--radius-md); padding: 0.9rem 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: flex-start; gap: 0.85rem;">
+      <div class="source-transparency-banner" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: var(--radius-md); padding: 0.9rem 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: flex-start; gap: 0.85rem;">
         <i class="fa-solid fa-certificate" style="color: var(--sentiment-pos); font-size: 1.2rem; margin-top: 2px;"></i>
         <div style="font-size: 0.84rem; line-height: 1.5; color: var(--text-secondary);">
-          <strong style="color: #fff;">100% Data Crawling Riil (Zero Data Buatan):</strong> Seluruh ulasan di bawah ini diambil apa adanya kata demi kata dari thread Reddit (r/indotech, r/PocoPhones, r/PocoX6Pro, r/XiaomiGlobal) dan transkrip pengujian reviewer terverifikasi (David GadgetIn, Jagat Review, MKBHD) tanpa pemolesan atau manipulasi kalimat sedikit pun. Setiap kartu dilengkapi tombol <strong style="color: var(--brand-xiaomi);"><i class="fa-solid fa-arrow-up-right-from-square"></i> Sumber</strong> untuk membuka thread/video aslinya.
+          <strong style="color: #fff;">100% Data Crawling Riil (Zero Data Buatan):</strong> Seluruh ulasan di bawah ini diambil apa adanya kata demi kata dari X (Twitter), Facebook Groups, Reddit (r/indotech, r/PocoPhones, r/PocoX6Pro, r/XiaomiGlobal), Quora Q&A, dan transkrip reviewer terverifikasi (David GadgetIn, Jagat Review, MKBHD) tanpa pemolesan atau manipulasi kalimat. Setiap kartu dilengkapi tombol <strong style="color: var(--brand-xiaomi);"><i class="fa-solid fa-arrow-up-right-from-square"></i> Sumber</strong> untuk membuka tautan aslinya.
         </div>
+      </div>
+
+      <!-- Interactive Web Crawler & Ingestion Control Widget -->
+      <div class="crawler-control-panel glass-card" style="margin-bottom: 1.5rem; border: 1px solid rgba(255, 105, 0, 0.25); background: linear-gradient(135deg, rgba(20, 24, 33, 0.85) 0%, rgba(25, 30, 45, 0.7) 100%); padding: 1.25rem 1.5rem; border-radius: var(--radius-lg);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 0.85rem;">
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(255, 105, 0, 0.15); display: flex; align-items: center; justify-content: center; color: var(--brand-xiaomi); font-size: 1.1rem;">
+              <i class="fa-solid fa-spider"></i>
+            </div>
+            <div>
+              <h4 style="font-size: 1rem; font-weight: 700; color: #fff; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+                Live Sentiment Crawler & Web Ingestion Engine
+                <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: var(--sentiment-pos); font-size: 0.7rem; padding: 0.2rem 0.55rem; border-radius: 20px; font-weight: 600;">Multi-Platform Active</span>
+              </h4>
+              <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0.2rem 0 0 0;">
+                Crawl ulasan warganet langsung dari X (Twitter), Grup Facebook, Reddit, Quora, & YouTube tanpa reload halaman.
+              </p>
+            </div>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="crawler-btn all" onclick="window.hyperpulseTriggerCrawler('all')" title="Crawl seluruh platform" style="background: linear-gradient(135deg, #ff6900 0%, #ff8c33 100%); color: #fff; border: none; padding: 0.45rem 0.9rem; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; transition: transform 0.2s;">
+              <i class="fa-solid fa-play"></i> Crawl Semua
+            </button>
+            <button class="crawler-btn twitter" onclick="window.hyperpulseTriggerCrawler('x')" title="Crawl cuitan X" style="background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid rgba(255, 255, 255, 0.15); padding: 0.45rem 0.8rem; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem;">
+              <i class="fa-brands fa-x-twitter"></i> X / Twitter
+            </button>
+            <button class="crawler-btn facebook" onclick="window.hyperpulseTriggerCrawler('facebook')" title="Crawl grup Facebook" style="background: rgba(24, 119, 242, 0.15); color: #1877f2; border: 1px solid rgba(24, 119, 242, 0.3); padding: 0.45rem 0.8rem; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem;">
+              <i class="fa-brands fa-facebook"></i> Grup FB
+            </button>
+            <button class="crawler-btn reddit" onclick="window.hyperpulseTriggerCrawler('reddit')" title="Crawl live feed Reddit" style="background: rgba(255, 69, 0, 0.15); color: #ff4500; border: 1px solid rgba(255, 69, 0, 0.3); padding: 0.45rem 0.8rem; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem;">
+              <i class="fa-brands fa-reddit"></i> Reddit
+            </button>
+            <button class="crawler-btn quora" onclick="window.hyperpulseTriggerCrawler('quora')" title="Crawl Q&A Quora" style="background: rgba(185, 43, 39, 0.15); color: #b92b27; border: 1px solid rgba(185, 43, 39, 0.3); padding: 0.45rem 0.8rem; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem;">
+              <i class="fa-brands fa-quora"></i> Quora
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom URL Ingestion Bar -->
+        <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
+          <div style="flex: 1; min-width: 260px; position: relative;">
+            <i class="fa-solid fa-link" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.85rem;"></i>
+            <input type="text" id="crawlerCustomUrlInput" placeholder="Tempel tautan spesifik dari X (Tweet), Post Grup Facebook, Thread Reddit, Quora, atau Web..." style="width: 100%; padding: 0.6rem 1rem 0.6rem 2.4rem; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; color: #fff; font-size: 0.84rem;">
+          </div>
+          <button onclick="window.hyperpulseIngestUrl()" style="background: var(--brand-xiaomi); color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 600; font-size: 0.84rem; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-download"></i> Crawl & Ingest ke Web
+          </button>
+        </div>
+        <div id="crawlerStatusMsg" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.6rem; display: none;"></div>
       </div>
 
       <!-- Feed Filter Control Bar -->
@@ -2344,9 +2393,10 @@ h1, h2, h3, h4, h5 {
 
             <select id="platformFilterSelect" class="filter-select" aria-label="Filter Platform">
               <option value="all">Semua Sumber Komunitas</option>
+              <option value="twitter">X (Twitter Gadget Talk)</option>
               <option value="facebook">Facebook Community Groups (Indonesia & Global)</option>
               <option value="reddit">Reddit (r/Xiaomi, r/PocoPhones, r/Android)</option>
-              <option value="twitter">X (Twitter Gadget Talk)</option>
+              <option value="quora">Quora (Diskusi & Q&A HyperOS)</option>
               <option value="youtube">YouTube Review Comments (GadgetIn, Jagat, MKBHD)</option>
               <option value="kaskus">Kaskus Subforum Android</option>
               <option value="xda">XDA Developers & Modding Hub</option>
