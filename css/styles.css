@@ -1580,6 +1580,17 @@ h1, h2, h3, h4, h5 {
   font-weight: 700;
 }
 
+.feed-action-btn.feed-source-link {
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.feed-action-btn.feed-source-link:hover {
+  background: rgba(255, 105, 0, 0.15);
+  color: var(--brand-xiaomi);
+  border-color: rgba(255, 105, 0, 0.35);
+}
+
 /* Word Cloud / Keyword Explorer */
 .keywords-section {
   padding: 2.5rem 0;

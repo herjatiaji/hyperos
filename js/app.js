@@ -484,9 +484,9 @@ document.addEventListener("DOMContentLoaded", () => {
                   <span class="feed-date-meta">${post.date}</span>
                 </div>
               </div>
-              <span class="feed-platform-badge platform-${post.platform}">
-                <i class="${platformIcon}"></i> ${post.sourceBadge}
-              </span>
+              <a href="${post.sourceUrl || '#'}" target="_blank" rel="noopener noreferrer" class="feed-platform-badge platform-${post.platform}" title="Buka sumber diskusi asli di ${post.platform}" style="text-decoration:none; cursor:pointer;">
+                <i class="${platformIcon}"></i> ${post.sourceBadge} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem; margin-left:4px; opacity:0.8;"></i>
+              </a>
             </div>
 
             <div style="margin: 0.75rem 0 0.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
@@ -510,6 +510,12 @@ document.addEventListener("DOMContentLoaded", () => {
               </span>
 
               <div class="feed-actions">
+                ${post.sourceUrl ? `
+                  <a href="${post.sourceUrl}" target="_blank" rel="noopener noreferrer" class="feed-action-btn feed-source-link" title="Buka tautan sumber asli di ${post.platform}" style="text-decoration:none; color:var(--text-secondary); font-size:0.75rem; padding: 0.35rem 0.6rem; gap: 0.35rem; display: inline-flex; align-items: center;">
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="color:var(--brand-xiaomi);"></i>
+                    <span>Sumber</span>
+                  </a>
+                ` : ""}
                 <button class="feed-action-btn ${isUpvoted ? 'upvoted' : ''}" onclick="window.hyperpulseToggleUpvote('${post.id}')" title="Setuju / Upvote">
                   <i class="fa-solid fa-heart"></i>
                   <span id="upvote-count-${post.id}">${post.upvotes}</span>

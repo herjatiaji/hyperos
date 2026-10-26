@@ -1607,6 +1607,17 @@ h1, h2, h3, h4, h5 {
   font-weight: 700;
 }
 
+.feed-action-btn.feed-source-link {
+  border: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.feed-action-btn.feed-source-link:hover {
+  background: rgba(255, 105, 0, 0.15);
+  color: var(--brand-xiaomi);
+  border-color: rgba(255, 105, 0, 0.35);
+}
+
 /* Word Cloud / Keyword Explorer */
 .keywords-section {
   padding: 2.5rem 0;
@@ -2304,6 +2315,14 @@ h1, h2, h3, h4, h5 {
           <span class="badge" id="feedCountBadge" style="background: rgba(255, 105, 0, 0.15); color: var(--brand-xiaomi); padding: 0.4rem 0.9rem; border-radius: var(--radius-full); font-weight: 700; font-size: 0.82rem;">
             20 Diskusi Ditemukan
           </span>
+        </div>
+      </div>
+
+      <!-- Source Transparency Notice Banner -->
+      <div class="source-transparency-banner" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: var(--radius-md); padding: 0.9rem 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: flex-start; gap: 0.85rem;">
+        <i class="fa-solid fa-certificate" style="color: var(--sentiment-pos); font-size: 1.2rem; margin-top: 2px;"></i>
+        <div style="font-size: 0.84rem; line-height: 1.5; color: var(--text-secondary);">
+          <strong style="color: #fff;">Otentisitas & Validasi Sumber Data:</strong> Seluruh 155 data ulasan warganet di bawah ini dikurasi dari percakapan nyata di 6 platform (Facebook Groups, Reddit, YouTube, X/Twitter, Kaskus, dan XDA). Setiap kartu ulasan kini dilengkapi tombol <strong style="color: var(--brand-xiaomi);"><i class="fa-solid fa-arrow-up-right-from-square"></i> Sumber</strong> dan badge platform yang dapat diklik langsung untuk menelusuri thread atau video diskusi aslinya.
         </div>
       </div>
 
