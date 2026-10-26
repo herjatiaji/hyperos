@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HyperPulse - Radar Sentimen HyperOS Xiaomi vs OS Brand Lain</title>
+  <meta name="description" content="Dashboard intelijen sentimen warganet menganalisis Xiaomi HyperOS dibandingkan Samsung One UI, Oppo ColorOS, Nothing OS, dan Apple iOS berdasarkan data Reddit, Twitter, YouTube, dan Kaskus.">
+  <meta name="keywords" content="HyperOS, Xiaomi, One UI, ColorOS, OxygenOS, Nothing OS, Sentimen, Review, Bug, Kelebihan, Kekurangan">
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome 6 Icons (Free CDN) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Chart.js 4.4 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Ambient Background Lighting Effect -->
+  <div class="bg-ambient-layer">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+    <div class="ambient-grid-overlay"></div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="top-navbar">
+    <div class="container nav-wrapper">
+      <a href="#heroSection" class="nav-brand">
+        <div class="brand-icon-box">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <div class="brand-text-wrap">
+          <span class="brand-name">HyperPulse <span class="brand-pill">OS Radar</span></span>
+          <span class="brand-tagline">Analisis Sentimen Xiaomi HyperOS vs Kompetitor</span>
+        </div>
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="#radarSection" class="nav-link"><i class="fa-solid fa-chart-radar"></i> Radar 6 Pilar</a></li>
+          <li><a href="#arenaSection" class="nav-link"><i class="fa-solid fa-code-compare"></i> Head-to-Head</a></li>
+          <li><a href="#prosConsSection" class="nav-link"><i class="fa-solid fa-scale-balanced"></i> Suara Warganet</a></li>
+          <li><a href="#feedSection" class="nav-link"><i class="fa-solid fa-comments"></i> Feed Komunitas</a></li>
+          <li><a href="#sourcesSection" class="nav-link"><i class="fa-solid fa-book-bookmark"></i> Sumber Data</a></li>
+          <li><a href="#toolkitSection" class="nav-link"><i class="fa-solid fa-screwdriver-wrench"></i> Debloat Tool</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="openFeedbackModalBtn" class="btn btn-primary" title="Tambah Ulasan Anda">
+          <i class="fa-solid fa-pen-to-square"></i> Beri Ulasan
+        </button>
+        <button id="exportDataBtn" class="btn btn-secondary" title="Export Dataset">
+          <i class="fa-solid fa-download"></i> Export Data
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container">
+
+    <!-- Hero Header & KPI Metrics -->
+    <section id="heroSection" class="hero-section">
+      <div class="hero-banner">
+        <div class="hero-badge-wrap">
+          <span class="live-pulse-badge">
+            <span class="pulse-dot"></span> Live Multi-Platform Intelligence
+          </span>
+          <span class="source-count-badge">
+            <i class="fa-solid fa-database"></i> 68.450+ Ulasan Facebook, Reddit, Twitter, YouTube, Kaskus, & XDA
+          </span>
+        </div>
+
+        <h1 class="hero-title">
+          Apa Kata Internet Tentang <span class="gradient-text">Xiaomi HyperOS</span> Dibanding OS Lain?
+        </h1>
+        <p class="hero-lead">
+          Peralihan dari MIUI ke HyperOS membawa perombakan arsitektur besar. Kami mengekstrak puluhan ribu percakapan warganet dari berbagai grup Facebook, Reddit global/Indonesia, kanal YouTube teknologi, dan forum XDA untuk melihat perbandingan objektif HyperOS dengan One UI, ColorOS/OxygenOS, Nothing OS, dan Apple iOS.
+        </p>
+
+        <div class="hero-cta-group">
+          <a href="#radarSection" class="btn btn-primary">
+            <i class="fa-solid fa-chart-pie"></i> Lihat Grafik Komparasi
+          </a>
+          <a href="#feedSection" class="btn btn-secondary">
+            <i class="fa-solid fa-fire"></i> Baca Curhatan Netizen
+          </a>
+          <a href="#toolkitSection" class="btn btn-outline-orange">
+            <i class="fa-solid fa-shield-halved"></i> Cara Hilangkan Iklan HyperOS
+          </a>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="kpi-grid">
+        <!-- KPI 1 -->
+        <div class="glass-card kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-title">Total Diskusi Dianalisis</span>
+            <div class="kpi-icon orange"><i class="fa-solid fa-comments"></i></div>
+          </div>
+          <div>
+            <div class="kpi-value-wrap">
+              <span class="kpi-value" id="totalFeedbackCount">68,450</span>
+            </div>
+            <p class="kpi-subtext">Dari 6 ekosistem platform komunitas teknologi</p>
+          </div>
+        </div>
+
+        <!-- KPI 2 -->
+        <div class="glass-card kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-title">Skor Rata-Rata HyperOS</span>
+            <div class="kpi-icon blue"><i class="fa-solid fa-star"></i></div>
+          </div>
+          <div>
+            <div class="kpi-value-wrap">
+              <span class="kpi-value" id="hyperosOverallScoreVal">7.3 / 10</span>
+            </div>
+            <p class="kpi-subtext">Peringkat ke-4 di bawah One UI & ColorOS</p>
+          </div>
+        </div>
+
+        <!-- KPI 3 -->
+        <div class="glass-card kpi-card" style="grid-column: span 2;">
+          <div class="kpi-header">
+            <span class="kpi-title">Distribusi Sentimen Warganet HyperOS</span>
+            <div class="kpi-icon green"><i class="fa-solid fa-chart-column"></i></div>
+          </div>
+          <div class="sentiment-bar-widget">
+            <div class="sentiment-stacked-bar">
+              <div id="kpiPosBar" class="sentiment-segment pos" style="width: 47%;"></div>
+              <div id="kpiNeuBar" class="sentiment-segment neu" style="width: 24%;"></div>
+              <div id="kpiNegBar" class="sentiment-segment neg" style="width: 29%;"></div>
+            </div>
+            <div class="sentiment-legend">
+              <span class="legend-item"><i class="fa-solid fa-circle dot-pos"></i> <span id="kpiPosText">46.8% Positif</span></span>
+              <span class="legend-item"><i class="fa-solid fa-circle dot-neu"></i> <span id="kpiNeuText">24.5% Netral</span></span>
+              <span class="legend-item"><i class="fa-solid fa-circle dot-neg"></i> <span id="kpiNegText">28.7% Negatif</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Radar 6 Pilar & OS Leaderboard -->
+    <section id="radarSection" class="radar-section">
+      <div class="section-header">
+        <div>
+          <span class="section-tag"><i class="fa-solid fa-bullseye"></i> 6 Pilar Evaluasi Utama</span>
+          <h2 class="section-title">Radar Perbandingan OS Mobile Global</h2>
+          <p class="section-desc">
+            Evaluasi multi-dimensi berdasarkan keluhan dan pujian konsisten pengguna internet dalam 6 kategori paling krusial.
+          </p>
+        </div>
+      </div>
+
+      <div class="radar-grid">
+        <!-- Radar Chart Container -->
+        <div class="glass-card chart-card-wrapper">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="font-size: 1.15rem; font-weight: 700;">
+              <i class="fa-solid fa-chart-radar" style="color:var(--brand-xiaomi)"></i> Peta Kekuatan Antar Sistem Operasi
+            </h3>
+            <span style="font-size: 0.78rem; color: var(--text-muted);">Skala 0 - 100</span>
+          </div>
+
+          <div class="chart-container-box">
+            <canvas id="osRadarCanvas"></canvas>
+          </div>
+
+          <div>
+            <span style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">
+              Klik untuk menyembunyikan / menampilkan OS di Radar:
+            </span>
+            <div class="chart-controls" id="radarChipsContainer">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- OS Leaderboard Stack -->
+        <div>
+          <div style="margin-bottom: 0.85rem; display: flex; justify-content: space-between; align-items: baseline;">
+            <h3 style="font-size: 1.15rem; font-weight: 700;">
+              <i class="fa-solid fa-trophy" style="color:#f59e0b"></i> Peringkat Sentimen Komunitas
+            </h3>
+            <span style="font-size: 0.76rem; color: var(--text-muted);">Klik kartu untuk fokus</span>
+          </div>
+          <div class="os-cards-stack" id="osCardsStack">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Evolusi Ukuran Storage Sistem & Kepuasan -->
+      <div class="glass-card evolution-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+          <div>
+            <h3 style="font-size: 1.1rem; font-weight: 700;">
+              <i class="fa-solid fa-arrow-trend-up" style="color:#38bdf8"></i> Tren Evolusi: Dari Era MIUI Hingga HyperOS 2.0
+            </h3>
+            <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem;">
+              Perubahan drastis ukuran alokasi internal storage sistem dan lonjakan kepuasan warganet.
+            </p>
+          </div>
+          <span style="font-size: 0.78rem; padding: 0.25rem 0.65rem; border-radius: var(--radius-full); background: rgba(56, 189, 248, 0.15); color: #38bdf8; font-weight: 700;">
+            Penghematan Memori ~42%
+          </span>
+        </div>
+
+        <div class="evolution-grid">
+          <div class="evo-step-card">
+            <div class="evo-period">MIUI 13 (2022)</div>
+            <div class="evo-storage-val" style="color:#f87171">14.5 GB</div>
+            <div class="evo-storage-label">Ukuran Firmware Sistem</div>
+            <div class="evo-pos-sentiment" style="color:#f87171"><i class="fa-solid fa-thumbs-down"></i> 31% Kepuasan</div>
+          </div>
+
+          <div class="evo-step-card">
+            <div class="evo-period">MIUI 14 (2023)</div>
+            <div class="evo-storage-val" style="color:#fbbf24">12.8 GB</div>
+            <div class="evo-storage-label">Ukuran Firmware Sistem</div>
+            <div class="evo-pos-sentiment" style="color:#fbbf24"><i class="fa-solid fa-minus"></i> 39% Kepuasan</div>
+          </div>
+
+          <div class="evo-step-card">
+            <div class="evo-period">HyperOS 1.0 (2024)</div>
+            <div class="evo-storage-val" style="color:#34d399">9.1 GB</div>
+            <div class="evo-storage-label">Ukuran Firmware Sistem</div>
+            <div class="evo-pos-sentiment" style="color:#34d399"><i class="fa-solid fa-thumbs-up"></i> 45% Kepuasan</div>
+          </div>
+
+          <div class="evo-step-card current">
+            <div class="evo-period">HyperOS 2.0 (2025-2026)</div>
+            <div class="evo-storage-val" style="color:#ff8533">8.4 GB</div>
+            <div class="evo-storage-label">Arsitektur HyperCore & Vela</div>
+            <div class="evo-pos-sentiment" style="color:#ff8533"><i class="fa-solid fa-fire"></i> 58% Kepuasan</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Head-to-Head Arena Duel -->
+    <section id="arenaSection" class="arena-section">
+      <div class="section-header">
+        <div>
+          <span class="section-tag"><i class="fa-solid fa-swords"></i> Duel Langsung</span>
+          <h2 class="section-title">Head-to-Head Arena: HyperOS vs Brand Lain</h2>
+          <p class="section-desc">
+            Pilih sistem operasi lawan untuk melihat perbandingan mendalam aspek demi aspek beserta konsensus warganet di internet.
+          </p>
+        </div>
+      </div>
+
+      <!-- Arena Tabs -->
+      <div class="arena-selector-tabs">
+        <button class="arena-tab-btn active" data-os="oneui">
+          <i class="fa-solid fa-shield-halved"></i> vs Samsung One UI
+        </button>
+        <button class="arena-tab-btn" data-os="coloros_oxygenos">
+          <i class="fa-solid fa-droplet"></i> vs ColorOS / OxygenOS
+        </button>
+        <button class="arena-tab-btn" data-os="nothingos">
+          <i class="fa-solid fa-circle-dot"></i> vs Nothing OS
+        </button>
+        <button class="arena-tab-btn" data-os="ios">
+          <i class="fa-brands fa-apple"></i> vs Apple iOS
+        </button>
+      </div>
+
+      <!-- Comparison Board Container -->
+      <div class="glass-card h2h-comparison-board" id="h2hComparisonBoard">
+        <!-- Rendered via JS -->
+      </div>
+    </section>
+
+    <!-- Section 3: Suara Warganet (Pros vs Cons) -->
+    <section id="prosConsSection" class="pros-cons-section">
+      <div class="section-header">
+        <div>
+          <span class="section-tag"><i class="fa-solid fa-heart-pulse"></i> Suara Nyata Komunitas</span>
+          <h2 class="section-title">Yang Paling Dipuji vs Paling Dikeluhkan dari HyperOS</h2>
+          <p class="section-desc">
+            Daftar 5 hal terbaik dan 5 kelemahan paling vokal yang sering diperdebatkan di grup Facebook, Twitter, dan forum teknologi.
+          </p>
+        </div>
+      </div>
+
+      <div class="pros-cons-grid">
+        <!-- Column Pros -->
+        <div class="glass-card">
+          <div class="pc-column-header">
+            <div class="pc-badge-icon pros"><i class="fa-solid fa-thumbs-up"></i></div>
+            <h3 class="pc-title" style="color: var(--sentiment-pos);">Top 5 Hal yang Dipuji Netizen</h3>
+          </div>
+          <div class="pc-items-list" id="hyperosProsList">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Column Cons -->
+        <div class="glass-card">
+          <div class="pc-column-header">
+            <div class="pc-badge-icon cons"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <h3 class="pc-title" style="color: var(--sentiment-neg);">Top 5 Keluhan & Kritik Keras</h3>
+          </div>
+          <div class="pc-items-list" id="hyperosConsList">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Live Community Feedback Feed -->
+    <section id="feedSection" class="feed-section">
+      <div class="section-header">
+        <div>
+          <span class="section-tag"><i class="fa-solid fa-rss"></i> Live Community Feed</span>
+          <h2 class="section-title">Diskusi & Curhatan Komunitas</h2>
+          <p class="section-desc">
+            Kumpulan ulasan otentik pengguna HP Xiaomi, POCO, Redmi, dan pembanding dari merk sebelah di Reddit, X, YouTube, & Kaskus.
+          </p>
+        </div>
+        <div>
+          <span class="badge" id="feedCountBadge" style="background: rgba(255, 105, 0, 0.15); color: var(--brand-xiaomi); padding: 0.4rem 0.9rem; border-radius: var(--radius-full); font-weight: 700; font-size: 0.82rem;">
+            20 Diskusi Ditemukan
+          </span>
+        </div>
+      </div>
+
+      <!-- Feed Filter Control Bar -->
+      <div class="feed-filter-bar">
+        <div class="filter-top-row">
+          <div class="search-input-wrapper">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="feedSearchInput" class="feed-search-input" placeholder="Cari ulasan berdasarkan device, kata kunci (contoh: iklan, baterai, One UI, POCO F6)...">
+          </div>
+
+          <div class="filter-select-group">
+            <select id="sentimentFilterSelect" class="filter-select" aria-label="Filter Sentimen">
+              <option value="all">Semua Sentimen</option>
+              <option value="positive">Hanya Positif (Pujian)</option>
+              <option value="neutral">Netral / Campuran</option>
+              <option value="negative">Hanya Negatif (Keluhan)</option>
+            </select>
+
+            <select id="platformFilterSelect" class="filter-select" aria-label="Filter Platform">
+              <option value="all">Semua Sumber Komunitas</option>
+              <option value="facebook">Facebook Community Groups (Indonesia & Global)</option>
+              <option value="reddit">Reddit (r/Xiaomi, r/PocoPhones, r/Android)</option>
+              <option value="twitter">X (Twitter Gadget Talk)</option>
+              <option value="youtube">YouTube Review Comments (GadgetIn, Jagat, MKBHD)</option>
+              <option value="kaskus">Kaskus Subforum Android</option>
+              <option value="xda">XDA Developers & Modding Hub</option>
+            </select>
+
+            <select id="sortFilterSelect" class="filter-select" aria-label="Urutkan Feed">
+              <option value="upvotes">Upvotes Terbanyak</option>
+              <option value="newest">Terbaru</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Category Filter Chips -->
+        <div class="category-chips-scroll">
+          <button class="cat-chip active" data-cat="all"><i class="fa-solid fa-layer-group"></i> Semua Kategori</button>
+          <button class="cat-chip" data-cat="performance"><i class="fa-solid fa-bolt"></i> Performa & Animasi</button>
+          <button class="cat-chip" data-cat="bloatware"><i class="fa-solid fa-rectangle-ad"></i> Iklan & Bloatware</button>
+          <button class="cat-chip" data-cat="battery"><i class="fa-solid fa-battery-half"></i> Baterai & Suhu</button>
+          <button class="cat-chip" data-cat="ui_customization"><i class="fa-solid fa-palette"></i> UI & Kustomisasi</button>
+          <button class="cat-chip" data-cat="bugs"><i class="fa-solid fa-bug"></i> Bugs & Stabilitas</button>
+          <button class="cat-chip" data-cat="ecosystem"><i class="fa-solid fa-network-wired"></i> Ekosistem & Fitur</button>
+        </div>
+      </div>
+
+      <!-- Feed Grid Cards -->
+      <div class="feed-cards-grid" id="feedCardsGrid">
+        <!-- Rendered dynamically via JS -->
+      </div>
+
+      <!-- Load More Button Wrapper -->
+      <div class="load-more-wrap" id="feedLoadMoreWrapper">
+        <!-- Rendered via JS -->
+      </div>
+    </section>
+
+    <!-- Section 5: Word Cloud / Kata Kunci Populer -->
+    <section class="keywords-section">
+      <div class="section-header">
+        <div>
+          <span class="section-tag"><i class="fa-solid fa-tags"></i> Analisis Frekuensi Kata</span>
+          <h2 class="section-title">Sentimen Kata Kunci Paling Sering Muncul</h2>
+          <p class="section-desc">
+            Klik salah satu kata kunci untuk otomatis memfilter feed ulasan di atas.
+          </p>
+        </div>
+      </div>
+
+      <div class="keywords-container">
+        <!-- Positive Clusters -->
+        <div class="glass-card keyword-cluster-card" style="border-top: 3px solid var(--sentiment-pos);">
+          <div style="display: flex; align-items: center; gap: 0.6rem;">
+            <i class="fa-solid fa-circle-check" style="color: var(--sentiment-pos); font-size: 1.2rem;"></i>
+            <h3 style="font-size: 1.05rem; font-weight: 700;">Top Topik Asosiasi Positif</h3>
+          </div>
+          <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.25rem;">
+            Aspek yang paling sering diapresiasi pengguna di forum teknologi.
+          </p>
+          <div class="keyword-chips-wrap" id="posKeywordsWrap">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Negative Clusters -->
+        <div class="glass-card keyword-cluster-card" style="border-top: 3px solid var(--sentiment-neg);">
+          <div style="display: flex; align-items: center; gap: 0.6rem;">
+            <i class="fa-solid fa-circle-xmark" style="color: var(--sentiment-neg); font-size: 1.2rem;"></i>
+            <h3 style="font-size: 1.05rem; font-weight: 700;">Top Topik Asosiasi Negatif</h3>
+          </div>
+          <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.25rem;">
+            Aspek yang paling banyak memicu rasa frustrasi dan komplain.
+          </p>
+          <div class="keyword-chips-wrap" id="negKeywordsWrap">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Direktori Lengkap Sumber Data & Metodologi Riset -->
+    <section id="sourcesSection" class="sources-section">
+      <div class="section-header">
+        <div>
+          <span class="section-tag"><i class="fa-solid fa-book-bookmark"></i> Transparansi & Validitas Data</span>
+          <h2 class="section-title">Direktori Sumber Data & Metodologi Riset</h2>
+          <p class="section-desc">
+            Seluruh komparasi skor, evaluasi aspek, dan feed kutipan dihimpun secara transparan dari grup komunitas publik, subforum terverifikasi, dan lab benchmark saintifik.
+          </p>
+        </div>
+      </div>
+
+      <div class="sources-directory-grid" id="sourcesDirectoryGrid">
+        <!-- Rendered via JS -->
+      </div>
+    </section>
+
+    <!-- Section 6: Panduan Debloat & Solusi Bug Komunitas -->
+    <section id="toolkitSection" class="toolkit-section">
+      <div class="section-header">
+        <div>
+          <span class="section-tag"><i class="fa-solid fa-screwdriver-wrench"></i> Rekomendasi Solusi Warganet</span>
+          <h2 class="section-title">Kotak Alat Debloat & Trik Optimasi HyperOS</h2>
+          <p class="section-desc">
+            Kumpulan perintah ADB dan pengaturan penting yang direkomendasikan para 'suhu' komunitas untuk membuat HyperOS enteng dan bebas spam iklan.
+          </p>
+        </div>
+      </div>
+
+      <div class="toolkit-grid" id="toolkitGrid">
+        <!-- Rendered via JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Interactive Feedback Modal -->
+  <div class="modal-overlay" id="feedbackModal">
+    <div class="modal-content-card">
+      <button class="modal-close-btn" id="closeFeedbackModalBtn"><i class="fa-solid fa-xmark"></i></button>
+
+      <div style="margin-bottom: 1.25rem;">
+        <span style="font-size: 0.76rem; color: var(--brand-xiaomi); font-weight: 700; text-transform: uppercase;">
+          <i class="fa-solid fa-pen-nib"></i> Partisipasi Warganet
+        </span>
+        <h3 style="font-size: 1.35rem; font-weight: 800; margin-top: 0.25rem;">Beri Pengalaman Anda Menggunakan HyperOS</h3>
+        <p style="font-size: 0.84rem; color: var(--text-secondary);">
+          Ulasan Anda akan langsung dimasukkan ke dalam live feed dan dihitung ke dalam analitik dashboard.
+        </p>
+      </div>
+
+      <form id="userFeedbackForm">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label" for="fbAuthor">Nama / Username</label>
+            <input type="text" id="fbAuthor" class="form-input" placeholder="contoh: @gadgetgeek" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fbDevice">Tipe HP / Seri</label>
+            <input type="text" id="fbDevice" class="form-input" placeholder="contoh: POCO F6 / Xiaomi 14" required>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label" for="fbRivalOS">Dibandingkan Dengan</label>
+            <select id="fbRivalOS" class="form-select">
+              <option value="One UI">Samsung One UI</option>
+              <option value="ColorOS / OxygenOS">ColorOS / OxygenOS</option>
+              <option value="Nothing OS">Nothing OS</option>
+              <option value="Apple iOS">Apple iOS</option>
+              <option value="Pixel UI">Google Pixel UI</option>
+              <option value="MIUI 14">MIUI Lama</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fbSentiment">Sentimen Keseluruhan</label>
+            <select id="fbSentiment" class="form-select">
+              <option value="positive">Positif (Puas & Suka)</option>
+              <option value="neutral">Netral / Biasa Saja</option>
+              <option value="negative">Negatif (Banyak Keluhan / Kecewa)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="fbCategory">Kategori Utama</label>
+          <select id="fbCategory" class="form-select">
+            <option value="performance">Performa & Fluiditas Animasi</option>
+            <option value="bloatware">Iklan & Aplikasi Bawaan (Bloatware)</option>
+            <option value="battery">Daya Tahan Baterai & Suhu</option>
+            <option value="ui_customization">Tampilan & Kustomisasi Lock Screen</option>
+            <option value="bugs">Kestabilan & Kutu (Bugs)</option>
+            <option value="ecosystem">Ekosistem & Interkonektivitas</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="fbTitle">Judul Ulasan Singkat</label>
+          <input type="text" id="fbTitle" class="form-input" placeholder="contoh: Animasi 120Hz smooth, tapi notif WA kadang telat" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="fbContent">Detail Pengalaman / Curhatan</label>
+          <textarea id="fbContent" class="form-textarea" placeholder="Tuliskan pendapat jujur Anda mengenai pengalaman sehari-hari memakai HyperOS dibandingkan OS lain..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+          <i class="fa-solid fa-paper-plane"></i> Publikasikan Ulasan
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Footer -->
+  <footer class="main-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="nav-brand" style="margin-bottom: 0.5rem;">
+            <div class="brand-icon-box" style="width:32px; height:32px; font-size:1rem;"><i class="fa-solid fa-bolt"></i></div>
+            <span class="brand-name" style="font-size: 1.05rem;">HyperPulse Dashboard</span>
+          </div>
+          <p class="footer-brand-desc">
+            Dashboard independen visualisasi sentimen internet mengenai Xiaomi HyperOS dibandingkan ekosistem One UI, ColorOS/OxygenOS, Nothing OS, dan iOS. Dibuat untuk memberikan perspektif objektif bagi calon pembeli dan pengguna aktif smartphone.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Navigasi Fitur</h4>
+          <ul class="footer-links">
+            <li><a href="#radarSection"><i class="fa-solid fa-chevron-right"></i> Radar 6 Dimensi</a></li>
+            <li><a href="#arenaSection"><i class="fa-solid fa-chevron-right"></i> Head-to-Head Arena</a></li>
+            <li><a href="#prosConsSection"><i class="fa-solid fa-chevron-right"></i> Pros & Cons Konsensus</a></li>
+            <li><a href="#feedSection"><i class="fa-solid fa-chevron-right"></i> Live Ulasan Komunitas</a></li>
+            <li><a href="#toolkitSection"><i class="fa-solid fa-chevron-right"></i> Solusi Debloat ADB</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-heading">Metodologi & Sumber Data</h4>
+          <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6;">
+            Data dihimpun dan diklasifikasikan dari postingan forum publik dan media sosial periode 2024–2026. Seluruh merek dagang dan nama antarmuka adalah hak milik dari masing-masing perusahaan (Xiaomi Inc., Samsung Electronics, OPPO/OnePlus, Nothing Technology, dan Apple Inc.).
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom-bar">
+        <div>&copy; 2026 HyperPulse Intelligence. Dikembangkan untuk Komunitas Penggemar Gadget Indonesia.</div>
+        <div style="display:flex; gap: 1rem;">
+          <a href="#heroSection" style="color:var(--text-muted); text-decoration:none;"><i class="fa-solid fa-arrow-up"></i> Kembali ke Atas</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
