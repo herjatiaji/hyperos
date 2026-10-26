@@ -492,6 +492,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <div style="margin: 0.75rem 0 0.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
               <span class="feed-device-badge"><i class="fa-solid fa-mobile-screen"></i> ${post.device}</span>
               ${post.osComparison ? `<span class="feed-tag-pill" style="color:#60a5fa"><i class="fa-solid fa-arrows-split-up-and-left"></i> vs ${post.osComparison}</span>` : ""}
+              ${post.isVerbatimCrawl ? `<span class="feed-tag-pill" style="background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); font-weight: 600;"><i class="fa-solid fa-quote-left"></i> Crawl Asli</span>` : ""}
             </div>
 
             <h4 class="feed-card-title">${escapeHtml(post.title)}</h4>
