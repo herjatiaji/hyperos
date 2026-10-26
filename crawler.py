@@ -156,10 +156,31 @@ def get(url, params=None, timeout=40, retries=2):
 def crawl_reddit(limit):
     print(f"{C.CYAN}[Reddit/Pullpush]{C.RESET} mengambil komentar & thread asli...")
     out = []
-    queries = ['HyperOS', 'HyperOS Xiaomi', 'HyperOS poco', 'hyperos redmi']
-    for q in queries:
-        r = get('https://api.pullpush.io/reddit/search/comment/', {'q': q, 'size': 100, 'sort': 'desc', 'sort_type': 'created_utc'})
-        for c in (r.json().get('data', []) if r else []):
+    queries = ['HyperOS', 'HyperOS Xiaomi', 'HyperOS poco', 'hyperos redmi', 'hyperos update', 'hyperos bug',
+               'hyperos battery', 'hyperos iklan', 'hyperos ads', 'hyperos bloatware', 'MIUI vs HyperOS',
+               'hyperos 2.0', 'hyperos 3', 'hyperos lag', 'hyperos baterai', 'hyperos vs one ui', 'hyperos vs coloros']
+    PAGES = 3
+
+    def pages(url, q):
+        before = None
+        for _ in range(PAGES):
+            params = {'q': q, 'size': 100, 'sort': 'desc', 'sort_type': 'created_utc'}
+            if before:
+                params['before'] = before
+            r = get(url, params, timeout=20, retries=1)
+            data = r.json().get('data', []) if r else []
+            if not data:
+                return
+            for row in data:
+                yield row
+            before = min(int(x.get('created_utc', 0) or 0) for x in data) or None
+            if len(data) < 100 or not before:
+                return
+            time.sleep(1)
+
+    for qi, q in enumerate(queries, 1):
+        print(f"    [{qi}/{len(queries)}] query '{q}' | terkumpul sejauh ini: {len(out)}", flush=True)
+        for c in pages('https://api.pullpush.io/reddit/search/comment/', q):
             body = (c.get('body') or '').strip()
             if len(body) < MIN_LEN or body in ('[removed]', '[deleted]') or not is_relevant(body) or is_bot(c.get('author'), body):
                 continue
@@ -168,8 +189,7 @@ def crawl_reddit(limit):
                 continue
             out.append(build('reddit', f"r/{c.get('subreddit')} (Komentar)", c['id'], 'u/' + str(c.get('author')),
                              body[:90], body, link, c.get('score'), fmt_date(c.get('created_utc'))))
-        r = get('https://api.pullpush.io/reddit/search/submission/', {'q': q, 'size': 100, 'sort': 'desc', 'sort_type': 'created_utc'})
-        for s in (r.json().get('data', []) if r else []):
+        for s in pages('https://api.pullpush.io/reddit/search/submission/', q):
             body = (s.get('selftext') or '').strip()
             if body in ('[removed]', '[deleted]'):
                 body = ''
@@ -187,9 +207,15 @@ def crawl_mastodon(limit):
     print(f"{C.CYAN}[Mastodon]{C.RESET} mengambil posting publik (#hyperos, #xiaomi, #poco, #redmi)...")
     out = []
     for inst in ['mastodon.social', 'fosstodon.org']:
-        for tag in ['HyperOS', 'Xiaomi', 'POCO', 'Redmi']:
-            r = get(f'https://{inst}/api/v1/timelines/tag/{tag}', {'limit': 40})
-            for p in (r.json() if r else []):
+        for tag in ['HyperOS', 'Xiaomi', 'POCO', 'Redmi', 'MIUI']:
+          max_id = None
+          for _pg in range(4):
+            r = get(f'https://{inst}/api/v1/timelines/tag/{tag}', {'limit': 40, **({'max_id': max_id} if max_id else {})})
+            batch = r.json() if r else []
+            if not batch:
+                break
+            max_id = batch[-1]['id']
+            for p in batch:
                 if p.get('reblog') or p.get('language') not in ('en', 'id', None):
                     continue
                 text = clean_html(p.get('content'))
@@ -208,8 +234,8 @@ def crawl_mastodon(limit):
 def crawl_lemmy(limit):
     print(f"{C.CYAN}[Lemmy]{C.RESET} mengambil komentar asli dari lemmy.world...")
     out = []
-    for q in ['HyperOS', 'Xiaomi', 'POCO', 'Redmi']:
-        r = get('https://lemmy.world/api/v3/search', {'q': q, 'type_': 'Comments', 'sort': 'New', 'limit': 50})
+    for q, pg in [(q, pg) for q in ['HyperOS', 'MIUI', 'Xiaomi', 'POCO', 'Redmi', 'HyperOS update', 'HyperOS bug'] for pg in (1, 2, 3, 4)]:
+        r = get('https://lemmy.world/api/v3/search', {'q': q, 'type_': 'Comments', 'sort': 'New', 'limit': 50, 'page': pg})
         for it in (r.json().get('comments', []) if r else []):
             c = it.get('comment', {})
             text = (c.get('content') or '').strip()
@@ -228,9 +254,9 @@ def crawl_lemmy(limit):
 def crawl_stackexchange(limit):
     print(f"{C.CYAN}[StackExchange]{C.RESET} mengambil pertanyaan Android SE...")
     out = []
-    for q in ['HyperOS', 'Xiaomi', 'MIUI', 'POCO']:
+    for q, pg in [(q, pg) for q in ['HyperOS', 'MIUI', 'Xiaomi', 'POCO', 'Redmi', 'HyperOS update'] for pg in (1, 2, 3)]:
         r = get('https://api.stackexchange.com/2.3/search/advanced',
-                {'q': q, 'site': 'android', 'pagesize': 30, 'order': 'desc', 'sort': 'creation', 'filter': 'withbody'})
+                {'q': q, 'site': 'android', 'pagesize': 50, 'page': pg, 'order': 'desc', 'sort': 'creation', 'filter': 'withbody'})
         for it in (r.json().get('items', []) if r else []):
             title = html.unescape(it.get('title', ''))
             body = clean_html(it.get('body'))
