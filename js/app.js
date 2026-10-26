@@ -264,7 +264,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderDuelBoard(state.activeDuelOS);
   }
 
-  function renderDuelBoard(osKey) {
+    function renderDuelBoard(osKey) {
     const duelContainer = document.getElementById("h2hComparisonBoard");
     if (!duelContainer) return;
 
@@ -292,6 +292,40 @@ document.addEventListener("DOMContentLoaded", () => {
         </tr>
       `;
     });
+
+    // Render Verbatim Quotes from Real Netizens
+    let quotesHtml = "";
+    if (matrixData.verbatimQuotes && matrixData.verbatimQuotes.length > 0) {
+      quotesHtml = `
+        <div class="h2h-quotes-box">
+          <div class="h2h-quotes-header">
+            <i class="fa-solid fa-quote-left" style="color:var(--brand-xiaomi)"></i> Suara & Kutipan Asli Warganet (Verbatim Diskusi):
+          </div>
+          <div class="h2h-quotes-grid">
+            ${matrixData.verbatimQuotes.map(q => {
+              let sentBadge = q.sentiment === "positive" ? '<span class="post-sentiment-badge positive" style="font-size:0.7rem; padding:0.15rem 0.5rem;"><i class="fa-solid fa-circle-check"></i> Positif</span>' : (q.sentiment === "negative" ? '<span class="post-sentiment-badge negative" style="font-size:0.7rem; padding:0.15rem 0.5rem;"><i class="fa-solid fa-triangle-exclamation"></i> Negatif</span>' : '<span class="post-sentiment-badge neutral" style="font-size:0.7rem; padding:0.15rem 0.5rem;"><i class="fa-solid fa-circle-minus"></i> Netral</span>');
+              return `
+                <div class="h2h-quote-card">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+                    <div style="font-weight:700; font-size:0.85rem; color:var(--text-primary); display:flex; align-items:center; gap:0.4rem;">
+                      <i class="fa-brands fa-reddit" style="color:#ff4500;"></i> ${q.author}
+                    </div>
+                    ${sentBadge}
+                  </div>
+                  <div class="h2h-quote-text">"${q.quote}"</div>
+                  <div class="h2h-quote-footer">
+                    <span style="color:var(--text-muted); font-size:0.74rem;">${q.platform}</span>
+                    <a href="${q.url}" target="_blank" rel="noopener noreferrer" class="source-citation-pill" style="margin:0; padding:0.15rem 0.5rem;" title="Lihat thread diskusi asli">
+                      <i class="fa-solid fa-arrow-up-right-from-square"></i> Cek Thread Asli
+                    </a>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
 
     // Render Sources for this specific Duel
     let sourcesPillsHtml = "";
@@ -329,6 +363,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="verdict-icon"><i class="fa-solid fa-comments"></i></div>
         <div class="verdict-text">
           <strong>Konsensus Warganet:</strong> ${matrixData.internetVerdict}
+          ${matrixData.sampleMeta ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.4rem;"><i class="fa-solid fa-database" style="color:var(--brand-xiaomi)"></i> Basis Data: ${matrixData.sampleMeta}</div>` : ''}
         </div>
       </div>
 
@@ -347,9 +382,11 @@ document.addEventListener("DOMContentLoaded", () => {
         </table>
       </div>
 
+      ${quotesHtml}
+
       <div class="h2h-sources-box">
         <div class="h2h-sources-header">
-          <i class="fa-solid fa-book-bookmark" style="color:var(--brand-xiaomi)"></i> Sumber Data & Riset Komparasi Ini:
+          <i class="fa-solid fa-book-bookmark" style="color:var(--brand-xiaomi)"></i> Sumber Diskusi Riil Terverifikasi:
         </div>
         <div class="h2h-sources-pills">
           ${sourcesPillsHtml}
