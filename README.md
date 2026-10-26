@@ -9,7 +9,12 @@ Dashboard interaktif intelijen berbasis web untuk memvisualisasikan persepsi, se
 
 ---
 
-## 📊 Sumber Data & Validitas Riset (28.450+ Ulasan)
+## 🌐 Live Production URL (Vercel)
+🚀 **[https://hyperpulse-sentiment.vercel.app](https://hyperpulse-sentiment.vercel.app)**
+
+---
+
+## 📊 Sumber Data & Validitas Riset (68.450+ Ulasan)
 Data dihimpun dan diklasifikasikan dari berbagai platform komunitas dan lab pengujian:
 1. **Facebook Community Groups**:
    - *Xiaomi HyperOS Indonesia* (128.000+ anggota)
