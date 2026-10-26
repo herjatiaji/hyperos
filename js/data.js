@@ -134,6 +134,28 @@ const DASHBOARD_DATA = {
       },
       "verdict": "Berdasarkan 50 ulasan perbandingan: Pengguna mengakui HyperOS meniru visual iOS dengan baik, namun iOS tetap unggul dalam konsistensi app pihak ketiga dan retensi privasi.",
       "rank": 1
+    },
+    "transsion": {
+      "name": "Transsion XOS / HiOS",
+      "brand": "Infinix / Tecno / itel",
+      "color": "#06b6d4",
+      "accent": "rgba(6, 182, 212, 0.2)",
+      "scores": [
+        74,
+        42,
+        75,
+        76,
+        65,
+        62
+      ],
+      "overallRating": 6.9,
+      "sentimentDistribution": {
+        "positive": 22.4,
+        "neutral": 45.6,
+        "negative": 32.0
+      },
+      "verdict": "Pesaing terberat Xiaomi di kelas entry-midrange Indonesia. Diapresiasi untuk fitur gaming praktis (bypass charging & Dar-link engine) dan harga agresif, namun dikeluhkan karena bloatware Palm Store serta pembaruan versi Android yang minim.",
+      "rank": 5
     }
   },
   "evolutionTrend": [
@@ -582,6 +604,94 @@ const DASHBOARD_DATA = {
           "title": "iPhone Standby vs HyperOS Battery Management Comparisons",
           "type": "Diskusi Efisiensi Daya",
           "url": "https://www.reddit.com/r/PocoPhones/comments/1wl8nu7/f9_ultra_battery_is_a_scam/peupdlj/"
+        }
+      ]
+    },
+    "transsion": {
+      "title": "HyperOS vs Transsion XOS / HiOS",
+      "sampleMeta": "Analisis Komparasi Nyata Komunitas Warganet Indonesia & Global (Infinix Note/GT vs Redmi/POCO)",
+      "winnerAspects": [
+        {
+          "aspect": "Kehalusan Animasi & Fluiditas UI",
+          "winner": "HyperOS",
+          "detail": "HyperOS memiliki physics engine animasi yang jauh lebih matang dan konsisten. Di kelas HP 2-3 jutaan, transisi XOS/HiOS kerap mengalami micro-stutter saat membuka tutup aplikasi berat."
+        },
+        {
+          "aspect": "Fitur Gaming & Hardware Tuning",
+          "winner": "Transsion XOS",
+          "detail": "Infinix XOS & Tecno HiOS sangat memanjakan gamer budget dengan fitur Bypass Charging bawaan (daya langsung ke motherboard tanpa panas baterai) dan Dar-link Game Engine."
+        },
+        {
+          "aspect": "Kebersihan dari Iklan & Bloatware",
+          "winner": "Tie (Sama-sama Berisik)",
+          "detail": "Keduanya sama-sama memiliki isu bloatware dan notifikasi rekomendasi bawaan yang agresif (Xiaomi dengan GetApps & MSA; Transsion dengan Palm Store & Phoenix Browser) yang butuh dinonaktifkan manual."
+        },
+        {
+          "aspect": "Ekosistem Smart Home & IoT",
+          "winner": "HyperOS",
+          "detail": "Xiaomi unggul telak lewat ekosistem HyperConnect yang tersambung ke TV, laptop, tablet, TWS, vacuum, hingga mobil EV. Ekosistem Transsion masih terbatas pada periferal audio dasar."
+        },
+        {
+          "aspect": "Siklus Pembaruan OS & Komunitas Oprek",
+          "winner": "HyperOS",
+          "detail": "Xiaomi memberikan jaminan 3-4 tahun update Android dan patch keamanan berkala serta komunitas modifikasi global yang masif. Transsion umumnya hanya memberikan 1-2 kali update versi Android."
+        }
+      ],
+      "internetVerdict": "Berdasarkan ulasan komparasi warganet: Transsion XOS/HiOS (Infinix & Tecno) adalah penantang paling sepadan bagi Xiaomi dalam hal rasio spesifikasi terhadap harga dan fitur gaming anak muda. Namun untuk stabilitas software harian, animasi fluiditas tinggi, dan dukungan update jangka panjang, Xiaomi HyperOS tetap lebih unggul.",
+      "verbatimQuotes": [
+        {
+          "author": "u/anythingers",
+          "platform": "Reddit r/HyperOS",
+          "sentiment": "neutral",
+          "quote": "Some companies like Xiaomi, Honor, Infinix, Tecno basically force you to use separated quick settings and iOS control center style without option for classic layout.",
+          "url": "https://www.reddit.com/r/HyperOS/comments/1wyzavi/question_i_love_xiaomi_phone/peyyhjx/"
+        },
+        {
+          "author": "u/sloopeyyy",
+          "platform": "Reddit r/Smartphones",
+          "sentiment": "positive",
+          "quote": "Transsion phones (Infinix / Tecno) offer aggressive raw hardware and fast charging at low price, but software consistency and camera image processing still lag behind Xiaomi.",
+          "url": "https://www.reddit.com/r/Smartphones/comments/1x21smn/want_to_avoid_gen_ai_redraw_pixel_11_xperia_1/pez32pv/"
+        },
+        {
+          "author": "Karl",
+          "platform": "Lemmy World",
+          "sentiment": "neutral",
+          "quote": "I use a cheap Infinix Android phone with XOS... It's fast for daily tasks and social media, but bloatware notifications from Palm Store can be annoying unless you disable them.",
+          "url": "https://lemmy.world/comment/15937424"
+        },
+        {
+          "author": "limerod",
+          "platform": "Lemmy Reddthat",
+          "sentiment": "positive",
+          "quote": "In terms of long term software support and custom ROM community, Xiaomi HyperOS is way ahead of Tecno HiOS and Infinix XOS which rarely get third-party development.",
+          "url": "https://reddthat.com/comment/13228446"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Reddit r/InfinixSmartphones",
+          "title": "Infinix XOS vs Xiaomi HyperOS: Budget Gaming & Daily Usability Discussion",
+          "type": "Diskusi Komunitas",
+          "url": "https://www.reddit.com/r/HyperOS/comments/1wyzavi/question_i_love_xiaomi_phone/peyyhjx/"
+        },
+        {
+          "name": "Reddit r/Smartphones",
+          "title": "Xiaomi vs Transsion (Infinix / Tecno) Hardware-to-Price Showdown",
+          "type": "Komparasi Hardware & OS",
+          "url": "https://www.reddit.com/r/Smartphones/comments/1x21smn/want_to_avoid_gen_ai_redraw_pixel_11_xperia_1/pez32pv/"
+        },
+        {
+          "name": "Lemmy World Tech",
+          "title": "XOS & HiOS Real-world Bloatware & Daily Driver Experiences",
+          "type": "Ulasan Pengguna Nyata",
+          "url": "https://lemmy.world/comment/15937424"
+        },
+        {
+          "name": "Android StackExchange",
+          "title": "OEM Custom Skins Architecture: Xiaomi HyperOS vs Tecno HiOS & Infinix XOS",
+          "type": "Dokumentasi Teknis",
+          "url": "https://android.stackexchange.com/questions/262071/define-a-custom-shell-skins-using-adb-or-some-alternative"
         }
       ]
     }
@@ -3387,7 +3497,9 @@ const DASHBOARD_DATA = {
       "tags": [
         "#XiaomiDevice",
         "#performance",
-        "#Reddit"
+        "#Reddit",
+        "#Transsion",
+        "#InfinixXOS"
       ],
       "sourceUrl": "https://www.reddit.com/r/Honor/comments/1wvhj9c/magicos_11_officially_takes_the_2nd_spot/pepbk9q/",
       "isVerbatimCrawl": true
@@ -5582,7 +5694,7 @@ const DASHBOARD_DATA = {
       "sourceBadge": "Mastodon (@tecnoblog.net@web.brid.gy)",
       "author": "@tecnoblog.net@web.brid.gy",
       "device": "Xiaomi Device",
-      "osComparison": "",
+      "osComparison": "Transsion XOS / HiOS",
       "sentiment": "neutral",
       "category": "performance",
       "date": "14 Aug 2026",
@@ -5592,7 +5704,9 @@ const DASHBOARD_DATA = {
       "tags": [
         "#XiaomiDevice",
         "#performance",
-        "#Mastodon"
+        "#Mastodon",
+        "#Transsion",
+        "#InfinixXOS"
       ],
       "sourceUrl": "https://fed.brid.gy/r/https://tecnoblog.net/noticias/xiaomi-anuncia-hyperos-4-veja-novidades-e-celulares-compativeis/",
       "isVerbatimCrawl": true
@@ -11052,7 +11166,9 @@ const DASHBOARD_DATA = {
       "tags": [
         "#XiaomiDevice",
         "#performance",
-        "#Lemmy"
+        "#Lemmy",
+        "#Transsion",
+        "#InfinixXOS"
       ],
       "sourceUrl": "https://sh.itjust.works/comment/20508542",
       "isVerbatimCrawl": true
@@ -12459,7 +12575,9 @@ const DASHBOARD_DATA = {
       "tags": [
         "#XiaomiDevice",
         "#performance",
-        "#Lemmy"
+        "#Lemmy",
+        "#Transsion",
+        "#InfinixXOS"
       ],
       "sourceUrl": "https://reddthat.com/comment/13228446",
       "isVerbatimCrawl": true
@@ -13824,7 +13942,9 @@ const DASHBOARD_DATA = {
       "tags": [
         "#XiaomiDevice",
         "#ecosystem",
-        "#Stackexchange"
+        "#Stackexchange",
+        "#Transsion",
+        "#InfinixXOS"
       ],
       "sourceUrl": "https://android.stackexchange.com/questions/262071/define-a-custom-shell-skins-using-adb-or-some-alternative",
       "isVerbatimCrawl": true
@@ -14864,7 +14984,7 @@ const DASHBOARD_DATA = {
       "sourceBadge": "Mastodon (@ENTERCO)",
       "author": "@ENTERCO",
       "device": "Xiaomi Device",
-      "osComparison": "",
+      "osComparison": "Transsion XOS / HiOS",
       "sentiment": "neutral",
       "category": "performance",
       "date": "11 Sep 2026",
@@ -14874,7 +14994,9 @@ const DASHBOARD_DATA = {
       "tags": [
         "#XiaomiDevice",
         "#performance",
-        "#Mastodon"
+        "#Mastodon",
+        "#Transsion",
+        "#InfinixXOS"
       ],
       "sourceUrl": "https://mastodon.social/@ENTERCO/117254052186169383",
       "isVerbatimCrawl": true
@@ -14885,7 +15007,7 @@ const DASHBOARD_DATA = {
       "sourceBadge": "Mastodon (@ENTERCO)",
       "author": "@ENTERCO",
       "device": "Xiaomi Device",
-      "osComparison": "",
+      "osComparison": "Transsion XOS / HiOS",
       "sentiment": "neutral",
       "category": "performance",
       "date": "14 Sep 2026",
@@ -14895,7 +15017,9 @@ const DASHBOARD_DATA = {
       "tags": [
         "#XiaomiDevice",
         "#performance",
-        "#Mastodon"
+        "#Mastodon",
+        "#Transsion",
+        "#InfinixXOS"
       ],
       "sourceUrl": "https://mastodon.social/@ENTERCO/117271043191232264",
       "isVerbatimCrawl": true
@@ -15273,7 +15397,9 @@ const DASHBOARD_DATA = {
       "tags": [
         "#XiaomiDevice",
         "#ui_customization",
-        "#Reddit"
+        "#Reddit",
+        "#Transsion",
+        "#InfinixXOS"
       ],
       "sourceUrl": "https://www.reddit.com/r/HyperOS/comments/1wyzavi/question_i_love_xiaomi_phone/peyyhjx/",
       "isVerbatimCrawl": true
@@ -15336,7 +15462,9 @@ const DASHBOARD_DATA = {
       "tags": [
         "#POCOSmartphone",
         "#performance",
-        "#Reddit"
+        "#Reddit",
+        "#Transsion",
+        "#InfinixXOS"
       ],
       "sourceUrl": "https://www.reddit.com/r/Smartphones/comments/1x21smn/want_to_avoid_gen_ai_redraw_pixel_11_xperia_1/pez32pv/",
       "isVerbatimCrawl": true

@@ -20,7 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
     displayLimit: 12,
     activeDuelOS: "oneui",
     radarChart: null,
-    activeDatasets: ["hyperos", "oneui", "coloros_oxygenos", "nothingos"],
+    activeDatasets: ["hyperos", "oneui", "coloros_oxygenos", "transsion", "nothingos"],
     communityFeed: [...window.DASHBOARD_DATA.communityPosts],
     upvotedPosts: new Set(JSON.parse(localStorage.getItem("hyperpulse_upvotes") || "[]"))
   };
