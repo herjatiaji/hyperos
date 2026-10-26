@@ -2322,7 +2322,7 @@ h1, h2, h3, h4, h5 {
       <div class="source-transparency-banner" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: var(--radius-md); padding: 0.9rem 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: flex-start; gap: 0.85rem;">
         <i class="fa-solid fa-certificate" style="color: var(--sentiment-pos); font-size: 1.2rem; margin-top: 2px;"></i>
         <div style="font-size: 0.84rem; line-height: 1.5; color: var(--text-secondary);">
-          <strong style="color: #fff;">100% Data Crawling Riil (Zero Data Buatan):</strong> Seluruh ulasan di bawah ini diambil apa adanya kata demi kata dari X (Twitter), Facebook Groups, Reddit (r/indotech, r/PocoPhones, r/PocoX6Pro, r/XiaomiGlobal), Quora Q&A, dan transkrip reviewer terverifikasi (David GadgetIn, Jagat Review, MKBHD) tanpa pemolesan atau manipulasi kalimat. Setiap kartu dilengkapi tombol <strong style="color: var(--brand-xiaomi);"><i class="fa-solid fa-arrow-up-right-from-square"></i> Sumber</strong> untuk membuka tautan aslinya.
+          <strong style="color: #fff;">Data hasil crawling nyata:</strong> Setiap kartu di bawah adalah teks asli (tidak diubah) dari Reddit, Mastodon, Lemmy, dan Android StackExchange, lengkap dengan tautan <strong style="color: var(--brand-xiaomi);"><i class="fa-solid fa-arrow-up-right-from-square"></i> Sumber</strong> ke postingan aslinya. Label sentimen &amp; kategori adalah estimasi otomatis berbasis kata kunci. Facebook Group, Quora, dan X tidak dapat di-crawl tanpa login/anti-bot, sehingga tidak ditampilkan.
         </div>
       </div>
 
@@ -2339,7 +2339,7 @@ h1, h2, h3, h4, h5 {
                 <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: var(--sentiment-pos); font-size: 0.7rem; padding: 0.2rem 0.55rem; border-radius: 20px; font-weight: 600;">Multi-Platform Active</span>
               </h4>
               <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0.2rem 0 0 0;">
-                Crawl ulasan warganet langsung dari X (Twitter), Grup Facebook, Reddit, Quora, & YouTube tanpa reload halaman.
+                Crawl ulasan warganet langsung dari Reddit, Mastodon, Lemmy, Android StackExchange &amp; X (jika tersedia). Hanya berjalan di server lokal (python server.py).
               </p>
             </div>
           </div>
@@ -2350,14 +2350,17 @@ h1, h2, h3, h4, h5 {
             <button class="crawler-btn twitter" onclick="window.hyperpulseTriggerCrawler('x')" title="Crawl cuitan X" style="background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid rgba(255, 255, 255, 0.15); padding: 0.45rem 0.8rem; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem;">
               <i class="fa-brands fa-x-twitter"></i> X / Twitter
             </button>
-            <button class="crawler-btn facebook" onclick="window.hyperpulseTriggerCrawler('facebook')" title="Crawl grup Facebook" style="background: rgba(24, 119, 242, 0.15); color: #1877f2; border: 1px solid rgba(24, 119, 242, 0.3); padding: 0.45rem 0.8rem; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem;">
-              <i class="fa-brands fa-facebook"></i> Grup FB
+            <button class="crawler-btn facebook" onclick="window.hyperpulseTriggerCrawler('mastodon')" title="Crawl Mastodon" style="background: rgba(99, 100, 255, 0.15); color: #8c8dff; border: 1px solid rgba(99, 100, 255, 0.3); padding: 0.45rem 0.8rem; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem;">
+              <i class="fa-brands fa-mastodon"></i> Mastodon
             </button>
             <button class="crawler-btn reddit" onclick="window.hyperpulseTriggerCrawler('reddit')" title="Crawl live feed Reddit" style="background: rgba(255, 69, 0, 0.15); color: #ff4500; border: 1px solid rgba(255, 69, 0, 0.3); padding: 0.45rem 0.8rem; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem;">
               <i class="fa-brands fa-reddit"></i> Reddit
             </button>
-            <button class="crawler-btn quora" onclick="window.hyperpulseTriggerCrawler('quora')" title="Crawl Q&A Quora" style="background: rgba(185, 43, 39, 0.15); color: #b92b27; border: 1px solid rgba(185, 43, 39, 0.3); padding: 0.45rem 0.8rem; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem;">
-              <i class="fa-brands fa-quora"></i> Quora
+            <button class="crawler-btn quora" onclick="window.hyperpulseTriggerCrawler('lemmy')" title="Crawl Lemmy" style="background: rgba(0, 188, 140, 0.15); color: #00bc8c; border: 1px solid rgba(0, 188, 140, 0.3); padding: 0.45rem 0.8rem; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem;">
+              <i class="fa-solid fa-comments"></i> Lemmy
+            </button>
+            <button class="crawler-btn quora" onclick="window.hyperpulseTriggerCrawler('stackexchange')" title="Crawl Android StackExchange" style="background: rgba(244, 128, 36, 0.15); color: #f48024; border: 1px solid rgba(244, 128, 36, 0.3); padding: 0.45rem 0.8rem; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem;">
+              <i class="fa-brands fa-stack-exchange"></i> StackExchange
             </button>
           </div>
         </div>
@@ -2393,13 +2396,11 @@ h1, h2, h3, h4, h5 {
 
             <select id="platformFilterSelect" class="filter-select" aria-label="Filter Platform">
               <option value="all">Semua Sumber Komunitas</option>
-              <option value="twitter">X (Twitter Gadget Talk)</option>
-              <option value="facebook">Facebook Community Groups (Indonesia & Global)</option>
-              <option value="reddit">Reddit (r/Xiaomi, r/PocoPhones, r/Android)</option>
-              <option value="quora">Quora (Diskusi & Q&A HyperOS)</option>
-              <option value="youtube">YouTube Review Comments (GadgetIn, Jagat, MKBHD)</option>
-              <option value="kaskus">Kaskus Subforum Android</option>
-              <option value="xda">XDA Developers & Modding Hub</option>
+              <option value="reddit">Reddit (komentar & thread asli)</option>
+              <option value="mastodon">Mastodon (#HyperOS)</option>
+              <option value="lemmy">Lemmy (komentar)</option>
+              <option value="stackexchange">Android StackExchange</option>
+              <option value="twitter">X (Twitter)</option>
             </select>
 
             <select id="sortFilterSelect" class="filter-select" aria-label="Urutkan Feed">

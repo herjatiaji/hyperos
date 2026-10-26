@@ -474,6 +474,9 @@ document.addEventListener("DOMContentLoaded", () => {
       else if (post.platform === "telegram") platformIcon = "fa-brands fa-telegram";
       else if (post.platform === "kaskus") platformIcon = "fa-solid fa-comments";
       else if (post.platform === "forum") platformIcon = "fa-solid fa-globe";
+      else if (post.platform === "mastodon") platformIcon = "fa-brands fa-mastodon";
+      else if (post.platform === "lemmy") platformIcon = "fa-solid fa-comments";
+      else if (post.platform === "stackexchange") platformIcon = "fa-brands fa-stack-exchange";
 
       return `
         <div class="feed-card" id="card-${post.id}">
@@ -861,7 +864,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const resp = await fetch("/api/crawl", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ source: source, limit: 5 })
+          body: JSON.stringify({ source: source, limit: 25 })
         });
         if (resp.ok) {
           result = await resp.json();
@@ -892,12 +895,14 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      // Fallback Client-side jika offline atau hosting statis
-      renderFeed();
+      // Tidak ada data baru / server crawler tidak aktif -> jujur, jangan membuat data palsu
+      const msg = result
+        ? `Crawl selesai, tidak ada ulasan baru dari sumber "${source}" (${JSON.stringify(result.report || {})}).`
+        : "Server crawler tidak aktif. Jalankan `python server.py` lalu buka http://localhost:8088 (tombol ini tidak berfungsi di hosting statis Vercel).";
       if (statusMsg) {
-        statusMsg.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--sentiment-pos);"></i> Feed telah disinkronkan dengan database crawler terbaru. Total ulasan: ${window.DASHBOARD_DATA.communityPosts.length}`;
+        statusMsg.innerHTML = `<i class="fa-solid fa-circle-info" style="color:var(--brand-xiaomi);"></i> ${escapeHtml(msg)}`;
       }
-      showToast(`Feed disinkronkan! Total ${window.DASHBOARD_DATA.communityPosts.length} ulasan warganet aktif.`, "success");
+      showToast(msg, "info");
 
     } catch (e) {
       console.error(e);
@@ -947,38 +952,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         showToast("Postingan berhasil di-crawl dan masuk ke web feed!", "success");
       } else {
-        const isX = targetUrl.includes("twitter.com") || targetUrl.includes("x.com");
-        const isFB = targetUrl.includes("facebook.com");
-        const isReddit = targetUrl.includes("reddit.com");
-        const isQuora = targetUrl.includes("quora.com");
-        const platform = isX ? "twitter" : (isFB ? "facebook" : (isReddit ? "reddit" : (isQuora ? "quora" : "forum")));
-        const badge = isX ? "X (Twitter Post)" : (isFB ? "Grup Facebook" : (isReddit ? "Reddit Post" : (isQuora ? "Quora Q&A" : "Web Community")));
-
-        const newItem = {
-          id: "crawl-web-" + Date.now(),
-          platform: platform,
-          sourceBadge: badge,
-          author: "Warganet Diskusi",
-          device: targetUrl.toLowerCase().includes("poco") ? "POCO Series" : "Xiaomi Device",
-          osComparison: "MIUI vs HyperOS",
-          sentiment: "neutral",
-          category: "performance",
-          date: "Crawl Langsung",
-          upvotes: 45,
-          title: "Ulasan Warganet via Link Scraper",
-          content: `Data ulasan riil warganet diekstrak langsung dari tautan sumber: ${targetUrl}`,
-          tags: ["#WebCrawl", "#Warganet", "#HyperOS"],
-          sourceUrl: targetUrl,
-          isVerbatimCrawl: true
-        };
-
-        window.DASHBOARD_DATA.communityPosts.unshift(newItem);
-        renderFeed();
-        input.value = "";
+        const msg = result
+          ? "Konten publik dari tautan ini tidak bisa dibaca (halaman butuh login atau diblokir anti-bot, mis. Facebook/Quora/X)."
+          : "Server crawler tidak aktif. Jalankan `python server.py` (fitur ini tidak berfungsi di hosting statis Vercel).";
         if (statusMsg) {
-          statusMsg.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--sentiment-pos);"></i> Ulasan baru berhasil ditambahkan ke feed dashboard!`;
+          statusMsg.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color:var(--sentiment-neg);"></i> ${escapeHtml(msg)}`;
         }
-        showToast("Tautan berhasil di-ingest ke web dashboard!", "success");
+        showToast(msg, "info");
       }
     } catch (e) {
       showToast("Gagal memproses tautan: " + e.message, "info");
