@@ -35,6 +35,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const feedCountBadge = document.getElementById("feedCountBadge");
   const loadMoreWrapper = document.getElementById("feedLoadMoreWrapper");
   const searchInput = document.getElementById("feedSearchInput");
+  const clearSearchBtn = document.getElementById("clearSearchBtn");
+  const quickSearchTags = document.getElementById("quickSearchTags");
   const sentimentSelect = document.getElementById("sentimentFilterSelect");
   const platformSelect = document.getElementById("platformFilterSelect");
   const rivalSelect = document.getElementById("rivalFilterSelect");
@@ -46,6 +48,72 @@ document.addEventListener("DOMContentLoaded", () => {
   const postModalOverlay = document.getElementById("postModalOverlay");
   const modalCloseBtn = document.getElementById("modalCloseBtn");
   const modalBodyContainer = document.getElementById("modalBodyContainer");
+
+  // Comprehensive Bilingual Synonym Dictionary for 700+ Feed Search
+  const searchSynonymMap = {
+    "baterai": ["baterai", "battery", "batre", "daya", "drain", "sot", "charge", "charging"],
+    "batre": ["baterai", "battery", "batre", "daya", "drain", "sot", "charge", "charging"],
+    "battery": ["battery", "baterai", "batre", "daya", "drain", "sot", "charge", "charging"],
+    "charging": ["charging", "charge", "fast charging", "magcharge", "bypass", "70w", "67w", "watt"],
+    "iklan": ["iklan", "ads", "advertisement", "bloatware", "bloat", "msa", "getapps", "debloat", "palm store"],
+    "ads": ["ads", "iklan", "advertisement", "bloatware", "bloat", "msa", "getapps", "debloat", "palm store"],
+    "bloatware": ["bloatware", "bloat", "iklan", "ads", "msa", "getapps", "debloat", "palm store"],
+    "bloat": ["bloatware", "bloat", "iklan", "ads", "msa", "getapps", "debloat"],
+    "kamera": ["kamera", "camera", "ois", "sensor", "foto", "photo", "200mp", "lens"],
+    "camera": ["camera", "kamera", "ois", "sensor", "photo", "200mp"],
+    "panas": ["panas", "heat", "thermal", "warm", "overheat", "overheating", "suhu", "throttling", "throttle"],
+    "suhu": ["suhu", "panas", "heat", "thermal", "warm", "overheat", "throttling"],
+    "overheat": ["overheat", "panas", "heat", "thermal", "warm", "throttling", "suhu"],
+    "lag": ["lag", "lemot", "stutter", "frame drop", "patah", "freeze", "hang"],
+    "lemot": ["lemot", "lag", "stutter", "frame drop", "patah", "lelet"],
+    "animasi": ["animasi", "animation", "fluid", "smooth", "120hz", "blur", "physics", "mulus"],
+    "animation": ["animation", "animasi", "fluid", "smooth", "120hz", "physics"],
+    "smooth": ["smooth", "mulus", "fluid", "animasi", "animation", "120hz"],
+    "notifikasi": ["notifikasi", "notif", "notification", "push", "delay", "telat", "wa"],
+    "notif": ["notif", "notifikasi", "notification", "push", "delay", "telat", "wa"],
+    "layar": ["layar", "screen", "display", "amoled", "oled", "120hz", "refresh rate"],
+    "screen": ["screen", "layar", "display", "amoled", "oled", "120hz"],
+    "display": ["display", "layar", "screen", "amoled", "120hz"],
+    "gaming": ["gaming", "game", "genshin", "mlbb", "fps", "bypass", "cooler", "performa"],
+    "game": ["game", "gaming", "genshin", "mlbb", "fps", "bypass"],
+    "update": ["update", "pembaruan", "ota", "patch", "upgrade", "android 15", "android 14"],
+    "bug": ["bug", "bugs", "kutu", "glitch", "error", "rusak", "masalah", "crash"],
+    "infinix": ["infinix", "xos", "transsion", "gt 20 pro", "note 40 pro"],
+    "tecno": ["tecno", "hios", "transsion", "camon 30", "pova"],
+    "transsion": ["transsion", "infinix", "tecno", "xos", "hios"],
+    "samsung": ["samsung", "one ui", "oneui", "galaxy"],
+    "oneui": ["one ui", "oneui", "samsung", "galaxy"],
+    "poco": ["poco", "poco f6", "poco x6", "poco f5", "poco x6 pro", "f6", "x6"],
+    "redmi": ["redmi", "redmi note", "note 13", "note 13 pro", "redmi note 13"],
+    "xiaomi": ["xiaomi", "hyperos", "miui", "xiaomi 14", "xiaomi 13"],
+    "nothing": ["nothing", "nothing os", "nothing phone"]
+  };
+
+  function highlightSearchTerms(text, query) {
+    if (!query || !query.trim() || !text) return escapeHtml(text || "");
+    const tokens = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    if (!tokens.length) return escapeHtml(text || "");
+
+    const matchTerms = new Set();
+    tokens.forEach(t => {
+      if (t.length >= 2) matchTerms.add(t);
+      if (searchSynonymMap[t]) {
+        searchSynonymMap[t].forEach(syn => {
+          if (syn.length >= 2) matchTerms.add(syn);
+        });
+      }
+    });
+
+    const escapedWords = Array.from(matchTerms)
+      .filter(w => w.length >= 2)
+      .map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+
+    if (!escapedWords.length) return escapeHtml(text || "");
+
+    const escapedText = escapeHtml(text || "");
+    const regex = new RegExp(`(${escapedWords.join("|")})`, "gi");
+    return escapedText.replace(regex, '<mark class="search-highlight">$1</mark>');
+  }
 
   const dimensionMetadata = [
     {
@@ -755,30 +823,71 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!feedContainer) return;
 
     let posts = [...state.communityFeed];
+    const isSearching = state.searchQuery && state.searchQuery.trim().length > 0;
+    const query = isSearching ? state.searchQuery.toLowerCase().trim() : "";
 
-    // Filter by Category
+    // Show/hide Clear button
+    if (clearSearchBtn) {
+      clearSearchBtn.style.display = isSearching ? "flex" : "none";
+    }
+
+    // Update active state on Quick Tag chips
+    if (quickSearchTags) {
+      quickSearchTags.querySelectorAll(".quick-tag-chip").forEach(chip => {
+        const chipVal = chip.dataset.search.toLowerCase();
+        if (isSearching && query.includes(chipVal)) {
+          chip.classList.add("active");
+        } else {
+          chip.classList.remove("active");
+        }
+      });
+    }
+
+    // 1. Apply Smart Search Query across all 739 posts
+    if (isSearching) {
+      const tokens = query.split(/\s+/).filter(Boolean);
+      posts = posts.filter(p => {
+        const haystack = [
+          p.title || "",
+          p.content || "",
+          p.device || "",
+          p.author || "",
+          p.osComparison || "",
+          p.category || "",
+          p.platform || "",
+          (p.tags || []).join(" ")
+        ].join(" ").toLowerCase();
+
+        return tokens.every(token => {
+          const candidates = searchSynonymMap[token] || [token];
+          return candidates.some(cand => haystack.includes(cand));
+        });
+      });
+    }
+
+    // 2. Filter by Category
     if (state.activeCategory !== "all") {
       posts = posts.filter(p => p.category === state.activeCategory);
     }
 
-    // Filter by Sentiment
+    // 3. Filter by Sentiment
     if (state.activeSentiment !== "all") {
       posts = posts.filter(p => p.sentiment === state.activeSentiment);
     }
 
-    // Filter by Platform
+    // 4. Filter by Platform
     if (state.activePlatform !== "all") {
       posts = posts.filter(p => p.platform === state.activePlatform);
     }
 
-    // Filter by Rival Mention
+    // 5. Filter by Rival Mention
     if (state.activeRival !== "all") {
       const r = state.activeRival.toLowerCase();
       if (r === "transsion") {
         posts = posts.filter(p => 
           (p.osComparison && p.osComparison.toLowerCase().includes("transsion")) || 
-          (p.content + " " + p.title).toLowerCase().includes("infinix") || 
-          (p.content + " " + p.title).toLowerCase().includes("tecno") ||
+          (p.content + " " + p.title + " " + (p.device || "")).toLowerCase().includes("infinix") || 
+          (p.content + " " + p.title + " " + (p.device || "")).toLowerCase().includes("tecno") ||
           (p.content + " " + p.title).toLowerCase().includes("xos") ||
           (p.content + " " + p.title).toLowerCase().includes("hios")
         );
@@ -808,49 +917,67 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    // Search Query (Text, device, tags, author)
-    if (state.searchQuery.trim() !== "") {
-      const q = state.searchQuery.toLowerCase();
-      posts = posts.filter(p => 
-        p.title.toLowerCase().includes(q) ||
-        p.content.toLowerCase().includes(q) ||
-        p.device.toLowerCase().includes(q) ||
-        p.author.toLowerCase().includes(q) ||
-        (p.tags && p.tags.some(t => t.toLowerCase().includes(q)))
-      );
-    }
-
-    // Sort
+    // 6. Sort
     if (state.sortBy === "upvotes") {
-      posts.sort((a, b) => b.upvotes - a.upvotes);
-    } else if (state.sortBy === "newest") {
-      // Keep natural order
+      posts.sort((a, b) => (b.upvotes || 0) - (a.upvotes || 0));
     }
 
-    // Update count badge
+    // 7. Update feedCountBadge
     if (feedCountBadge) {
-      feedCountBadge.innerText = `${posts.length} Diskusi Ditemukan`;
+      if (isSearching) {
+        feedCountBadge.innerHTML = `<i class="fa-solid fa-magnifying-glass" style="color:var(--brand-xiaomi)"></i> Ditemukan <strong>${posts.length}</strong> ulasan untuk &ldquo;${escapeHtml(state.searchQuery)}&rdquo;`;
+      } else {
+        feedCountBadge.innerText = `${posts.length} Diskusi Ditemukan`;
+      }
     }
 
+    // 8. Handle Empty Results
     if (posts.length === 0) {
       feedContainer.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: var(--text-muted)">
-          <i class="fa-regular fa-folder-open" style="font-size: 2.5rem; margin-bottom: 1rem; display:block;"></i>
-          <h4 style="color: #fff; margin-bottom: 0.5rem;">Tidak ada feedback yang sesuai kriteria pencarian</h4>
-          <p style="font-size: 0.88rem;">Coba ganti kata kunci atau reset filter kategori, rival & sentimen.</p>
+        <div style="grid-column: 1 / -1; text-align: center; padding: 3.5rem 1.5rem; background: rgba(255, 255, 255, 0.02); border: 1px dashed rgba(255, 255, 255, 0.1); border-radius: var(--radius-lg); margin: 1rem 0;">
+          <i class="fa-solid fa-folder-open" style="font-size: 2.8rem; margin-bottom: 1rem; color: var(--text-muted); opacity: 0.6; display: block;"></i>
+          <h4 style="color: #fff; font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem;">Tidak ada ulasan yang sesuai dengan kriteria</h4>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); max-width: 520px; margin: 0 auto 1.5rem auto; line-height: 1.6;">
+            ${isSearching ? `Kata kunci &ldquo;<strong>${escapeHtml(state.searchQuery)}</strong>&rdquo; tidak ditemukan pada filter aktif.` : 'Tidak ada ulasan yang sesuai pada filter saat ini.'}
+          </p>
+          <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="resetAllFiltersBtn" style="padding: 0.55rem 1.25rem; font-size: 0.84rem;">
+              <i class="fa-solid fa-rotate-left"></i> Reset Filter &amp; Cari di Seluruh 739 Ulasan
+            </button>
+          </div>
         </div>
       `;
-      if (loadMoreBtn) loadMoreBtn.style.display = "none";
+
+      const resetBtn = document.getElementById("resetAllFiltersBtn");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          state.searchQuery = "";
+          state.activeCategory = "all";
+          state.activeSentiment = "all";
+          state.activePlatform = "all";
+          state.activeRival = "all";
+          state.displayLimit = 12;
+          if (searchInput) searchInput.value = "";
+          if (sentimentSelect) sentimentSelect.value = "all";
+          if (platformSelect) platformSelect.value = "all";
+          if (rivalSelect) rivalSelect.value = "all";
+          categoryPills.forEach(p => p.classList.remove("active"));
+          const firstCat = document.querySelector('.cat-chip[data-cat="all"], .category-pill[data-cat="all"]');
+          if (firstCat) firstCat.classList.add("active");
+          renderFeed();
+        });
+      }
+
+      if (loadMoreWrapper) loadMoreWrapper.innerHTML = "";
       return;
     }
 
+    // 9. Render Cards with Highlighting
     const displayedPosts = posts.slice(0, state.displayLimit);
-
     feedContainer.innerHTML = displayedPosts.map(post => {
       const isUpvoted = state.upvotedPosts.has(post.id);
       const sentimentLabel = post.sentiment === "positive" ? "Positif" : (post.sentiment === "negative" ? "Keluhan / Negatif" : "Campuran / Netral");
-      
-      const tagsHtml = (post.tags || []).map(t => `<span class="feed-tag-pill">${t}</span>`).join("");
+      const tagsHtml = (post.tags || []).map(t => `<span class="feed-tag-pill">${escapeHtml(t)}</span>`).join("");
 
       // Platform Icon
       let platformIcon = "fa-solid fa-hashtag";
@@ -860,9 +987,9 @@ document.addEventListener("DOMContentLoaded", () => {
       else if (post.platform === "mastodon") platformIcon = "fa-brands fa-mastodon";
       else if (post.platform === "media_review") platformIcon = "fa-solid fa-flask";
 
-      // Device badge
-      const deviceBadge = post.device ? `<span class="feed-device-badge"><i class="fa-solid fa-mobile"></i> ${post.device}</span>` : "";
-      const osCompBadge = post.osComparison ? `<span class="feed-os-badge"><i class="fa-solid fa-code-compare"></i> vs ${post.osComparison}</span>` : "";
+      // Device badge & OS Comp badge
+      const deviceBadge = post.device ? `<span class="feed-device-badge"><i class="fa-solid fa-mobile"></i> ${escapeHtml(post.device)}</span>` : "";
+      const osCompBadge = post.osComparison ? `<span class="feed-os-badge"><i class="fa-solid fa-code-compare"></i> vs ${escapeHtml(post.osComparison)}</span>` : "";
 
       const sourceLinkHtml = post.sourceUrl ? `
         <a href="${post.sourceUrl}" target="_blank" rel="noopener noreferrer" class="feed-source-link" title="Buka tautan asli di ${post.platform}">
@@ -870,14 +997,17 @@ document.addEventListener("DOMContentLoaded", () => {
         </a>
       ` : "";
 
+      const highlightedTitle = highlightSearchTerms(post.title, state.searchQuery);
+      const highlightedContent = highlightSearchTerms(post.content, state.searchQuery);
+
       return `
         <div class="glass-card feed-card" data-id="${post.id}">
           <div class="feed-card-header">
             <div class="feed-author-meta">
               <div class="feed-avatar"><i class="${platformIcon}"></i></div>
               <div>
-                <div class="feed-author-name">${post.author}</div>
-                <div class="feed-source-badge">${post.sourceBadge} • ${post.date}</div>
+                <div class="feed-author-name">${escapeHtml(post.author)}</div>
+                <div class="feed-source-badge">${escapeHtml(post.sourceBadge)} • ${escapeHtml(post.date)}</div>
               </div>
             </div>
             <div class="feed-meta-badges">
@@ -887,8 +1017,8 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
           </div>
 
-          <h4 class="feed-card-title">${post.title}</h4>
-          <p class="feed-card-content">${post.content}</p>
+          <h4 class="feed-card-title">${highlightedTitle}</h4>
+          <p class="feed-card-content">${highlightedContent}</p>
 
           <div class="feed-tags-wrap">
             ${tagsHtml}
@@ -946,28 +1076,27 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         const postId = btn.dataset.id;
-        const countSpan = btn.querySelector(".upvote-count");
-        let currentCount = parseInt(countSpan.innerText);
-
         if (state.upvotedPosts.has(postId)) {
           state.upvotedPosts.delete(postId);
-          btn.classList.remove("active");
-          countSpan.innerText = currentCount - 1;
         } else {
           state.upvotedPosts.add(postId);
+        }
+        localStorage.setItem("hyperpulse_upvotes", JSON.stringify([...state.upvotedPosts]));
+        
+        const countSpan = btn.querySelector(".upvote-count");
+        let currentCount = parseInt(countSpan.innerText);
+        if (state.upvotedPosts.has(postId)) {
           btn.classList.add("active");
           countSpan.innerText = currentCount + 1;
-          showToast("Terima kasih atas upvote Anda!", "success");
+          showToast("Terima kasih! Upvote Anda telah dicatat.", "success");
+        } else {
+          btn.classList.remove("active");
+          countSpan.innerText = currentCount - 1;
         }
-
-        localStorage.setItem("hyperpulse_upvotes", JSON.stringify([...state.upvotedPosts]));
       });
     });
   }
 
-  /* -------------------------------------------------------------
-   * 9. Interactive Post Detail Modal
-   * ------------------------------------------------------------- */
   function initPostModal() {
     if (modalCloseBtn) {
       modalCloseBtn.addEventListener("click", closePostModal);
@@ -1161,12 +1290,51 @@ document.addEventListener("DOMContentLoaded", () => {
    * 13. Event Listeners & Interactive Handlers
    * ------------------------------------------------------------- */
   function setupEventListeners() {
-    // Search input
+    // Search input with debounce and Enter support
     if (searchInput) {
+      let debounceTimer = null;
       searchInput.addEventListener("input", (e) => {
-        state.searchQuery = e.target.value;
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          state.searchQuery = e.target.value.trim();
+          state.displayLimit = 12;
+          renderFeed();
+        }, 150);
+      });
+
+      searchInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          clearTimeout(debounceTimer);
+          state.searchQuery = searchInput.value.trim();
+          state.displayLimit = 12;
+          renderFeed();
+        }
+      });
+    }
+
+    // Clear search button
+    if (clearSearchBtn) {
+      clearSearchBtn.addEventListener("click", () => {
+        state.searchQuery = "";
         state.displayLimit = 12;
+        if (searchInput) {
+          searchInput.value = "";
+          searchInput.focus();
+        }
         renderFeed();
+      });
+    }
+
+    // Quick Search Suggestions
+    if (quickSearchTags) {
+      quickSearchTags.querySelectorAll(".quick-tag-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          const val = chip.dataset.search;
+          if (searchInput) searchInput.value = val;
+          state.searchQuery = val;
+          state.displayLimit = 12;
+          renderFeed();
+        });
       });
     }
 
@@ -1216,13 +1384,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
-    // Load more button
-    if (loadMoreBtn) {
-      loadMoreBtn.addEventListener("click", () => {
-        state.displayLimit += 12;
-        renderFeed();
-      });
-    }
+    // Load more button handled dynamically inside renderFeed()
 
     // Export dataset
     if (exportBtn) {

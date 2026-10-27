@@ -2858,8 +2858,11 @@ h1, h2, h3, h4, h5 {
       <div class="feed-filter-bar">
         <div class="filter-top-row">
           <div class="search-input-wrapper">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="text" id="feedSearchInput" class="feed-search-input" placeholder="Cari ulasan berdasarkan device, kata kunci (contoh: iklan, baterai, One UI, POCO F6)...">
+            <i class="fa-solid fa-magnifying-glass" style="z-index: 1;"></i>
+            <input type="text" id="feedSearchInput" class="feed-search-input" placeholder="Cari 700+ ulasan warganet (kata kunci, device, topik: baterai, iklan, POCO X6 Pro, One UI, Infinix)..." autocomplete="off" spellcheck="false">
+            <button type="button" id="clearSearchBtn" class="clear-search-btn" title="Hapus kata kunci pencarian" style="display: none;">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
           </div>
 
           <div class="filter-select-group">
@@ -2893,6 +2896,19 @@ h1, h2, h3, h4, h5 {
               <option value="newest">Terbaru</option>
             </select>
           </div>
+        </div>
+
+        <!-- Quick Search Suggestions -->
+        <div class="quick-search-tags" id="quickSearchTags">
+          <span class="quick-search-label"><i class="fa-solid fa-bolt" style="color:var(--brand-xiaomi)"></i> Coba cari:</span>
+          <button type="button" class="quick-tag-chip" data-search="baterai"><i class="fa-solid fa-battery-half"></i> Baterai & Suhu</button>
+          <button type="button" class="quick-tag-chip" data-search="iklan"><i class="fa-solid fa-rectangle-ad"></i> Iklan & Bloatware</button>
+          <button type="button" class="quick-tag-chip" data-search="POCO X6 Pro"><i class="fa-solid fa-mobile-screen"></i> POCO X6 Pro</button>
+          <button type="button" class="quick-tag-chip" data-search="Infinix"><i class="fa-solid fa-bolt-lightning"></i> vs Infinix XOS</button>
+          <button type="button" class="quick-tag-chip" data-search="One UI"><i class="fa-solid fa-shield"></i> vs One UI</button>
+          <button type="button" class="quick-tag-chip" data-search="animasi"><i class="fa-solid fa-wind"></i> Animasi 120Hz</button>
+          <button type="button" class="quick-tag-chip" data-search="notif"><i class="fa-solid fa-bell"></i> Notifikasi Delay</button>
+          <button type="button" class="quick-tag-chip" data-search="kamera"><i class="fa-solid fa-camera"></i> Kamera & Sensor</button>
         </div>
 
         <!-- Category Filter Chips -->

@@ -2323,3 +2323,89 @@ h1, h2, h3, h4, h5 {
   padding-top: 1.25rem;
   margin-top: 1.5rem;
 }
+
+/* Interactive Community Feed Search & Highlights */
+.clear-search-btn {
+  position: absolute;
+  right: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  z-index: 2;
+}
+
+.clear-search-btn:hover {
+  background: rgba(255, 105, 0, 0.3);
+  color: #fff;
+  transform: translateY(-50%) scale(1.1);
+}
+
+.search-highlight {
+  background: rgba(255, 105, 0, 0.28);
+  color: #ffedd5;
+  padding: 0.05rem 0.25rem;
+  border-radius: 3px;
+  font-weight: 700;
+  box-shadow: 0 0 8px rgba(255, 105, 0, 0.3);
+}
+
+.quick-search-tags {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+}
+
+.quick-search-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-right: 0.25rem;
+}
+
+.quick-tag-chip {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: var(--radius-full);
+  padding: 0.25rem 0.65rem;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: inherit;
+}
+
+.quick-tag-chip:hover {
+  border-color: var(--brand-xiaomi);
+  color: #fff;
+  background: rgba(255, 105, 0, 0.15);
+  transform: translateY(-1px);
+}
+
+.quick-tag-chip.active {
+  background: var(--brand-xiaomi);
+  border-color: var(--brand-xiaomi);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(255, 105, 0, 0.35);
+}
