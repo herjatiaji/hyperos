@@ -31,21 +31,67 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // DOM Elements
-  const feedContainer = document.getElementById("feedCardsContainer");
+  const feedContainer = document.getElementById("feedCardsGrid") || document.getElementById("feedCardsContainer");
   const feedCountBadge = document.getElementById("feedCountBadge");
-  const loadMoreBtn = document.getElementById("loadMoreBtn");
+  const loadMoreWrapper = document.getElementById("feedLoadMoreWrapper");
   const searchInput = document.getElementById("feedSearchInput");
   const sentimentSelect = document.getElementById("sentimentFilterSelect");
   const platformSelect = document.getElementById("platformFilterSelect");
   const rivalSelect = document.getElementById("rivalFilterSelect");
-  const sortSelect = document.getElementById("feedSortSelect");
-  const categoryPills = document.querySelectorAll(".category-pill");
+  const sortSelect = document.getElementById("sortFilterSelect") || document.getElementById("feedSortSelect");
+  const categoryPills = document.querySelectorAll(".cat-chip, .category-pill");
   const arenaTabs = document.querySelectorAll(".arena-tab-btn");
   const exportBtn = document.getElementById("exportDataBtn");
   const openFeedbackModalBtn = document.getElementById("openFeedbackModalBtn");
   const postModalOverlay = document.getElementById("postModalOverlay");
   const modalCloseBtn = document.getElementById("modalCloseBtn");
   const modalBodyContainer = document.getElementById("modalBodyContainer");
+
+  const dimensionMetadata = [
+    {
+      name: "Animasi & Fluiditas",
+      icon: "fa-solid fa-wind",
+      winner: "Apple iOS / ColorOS",
+      analysis: "Physics engine animasi HyperOS meningkat drastis dibanding MIUI, namun ulasan Reddit & Jagat Review mencatat ColorOS dan iOS masih sedikit lebih konsisten tanpa micro-stutter saat load aplikasi berat. Transsion XOS mulai mengejar di seri GT tapi masih ada stutter di seri entry.",
+      quote: "POCO X6 Pro animasinya jauh lebih fluid dibanding MIUI 14, tapi kalau dibanding ColorOS atau iOS masih kerasa sedikit frame drop sesekali."
+    },
+    {
+      name: "Kebersihan (Bebas Iklan/Bloat)",
+      icon: "fa-solid fa-broom",
+      winner: "Nothing OS",
+      analysis: "Nothing OS memimpin mutlak dengan Zero Bloatware tanpa promosi sistem sama sekali. HyperOS dan Transsion (Infinix XOS & Tecno HiOS) menjadi dua antarmuka yang paling dikritik warganet karena iklan GetApps dan Palm Store bawaan.",
+      quote: "NothingOS claps HyperOS in bloatware, but both Xiaomi and Transsion need manual ADB debloating to feel truly clean."
+    },
+    {
+      name: "Baterai & Termal",
+      icon: "fa-solid fa-battery-half",
+      winner: "Transsion (Gaming) / ColorOS (Standby)",
+      analysis: "Infinix GT 20 Pro & Note 40 Pro dipuji gamer berkat fitur Bypass Charging (daya langsung ke board tanpa panas baterai). Untuk daya tahan standby harian, ColorOS dan Nothing OS mencatat screen-on-time paling stabil.",
+      quote: "Bypass charging on XOS is something HyperOS desperately needs for Poco/Redmi gaming. 3 hours Genshin and battery stays 38°C."
+    },
+    {
+      name: "Kustomisasi & UI",
+      icon: "fa-solid fa-palette",
+      winner: "Samsung One UI",
+      analysis: "Samsung Good Lock tetap menjadi standar tertinggi kustomisasi mendalam task manager & quick panel. HyperOS unggul di estetika depth wallpaper lockscreen, sementara Transsion menawarkan fitur unik seperti Mecha RGB Loop dan Social Turbo.",
+      quote: "I never said HyperOS isn't customisable, I just said Good Lock on OneUI is on another level for system-wide tweaks."
+    },
+    {
+      name: "Stabilitas & Minim Bug",
+      icon: "fa-solid fa-bug-slash",
+      winner: "Apple iOS / Samsung One UI",
+      analysis: "HyperOS masih menuai keluhan seputar delay notifikasi WhatsApp/Gmail akibat battery saver yang kelewat agresif, serta bug UBL kuis level akun. One UI dan iOS dinilai warganet paling minim gangguan harian.",
+      quote: "HyperOS has aggressive RAM killing that delays notifications until you open the app, OneUI handles background sleep much better."
+    },
+    {
+      name: "Ekosistem & Fitur",
+      icon: "fa-solid fa-network-wired",
+      winner: "Xiaomi HyperOS (IoT) / Apple (Integrasi)",
+      analysis: "Xiaomi memimpin telak di dunia Android lewat HyperConnect (ratusan IoT rumah tangga, tablet interkoneksi, hingga EV SU7). Transsion masih fokus pada fitur esensial seperti clone apps dan wireless MagCharge.",
+      quote: "Redmi Note 13 Pro dengan HyperOS terintegrasi mulus ke TV, tablet, dan TWS saya, ekosistem Xiaomi susah ditandingi brand budget lain."
+    }
+  ];
+
 
   // Initialize Dashboard Modules
   initKPIs();
@@ -254,50 +300,9 @@ document.addEventListener("DOMContentLoaded", () => {
   /* -------------------------------------------------------------
    * 4. Interactive Dimension Deep Dive Inspector
    * ------------------------------------------------------------- */
-  const dimensionMetadata = [
-    {
-      name: "Animasi & Fluiditas",
-      icon: "fa-solid fa-wind",
-      winner: "Apple iOS / ColorOS",
-      analysis: "Physics engine animasi HyperOS meningkat drastis dibanding MIUI, namun ulasan Reddit & Jagat Review mencatat ColorOS dan iOS masih sedikit lebih konsisten tanpa micro-stutter saat load aplikasi berat. Transsion XOS mulai mengejar di seri GT tapi masih ada stutter di seri entry.",
-      quote: "POCO X6 Pro animasinya jauh lebih fluid dibanding MIUI 14, tapi kalau dibanding ColorOS atau iOS masih kerasa sedikit frame drop sesekali."
-    },
-    {
-      name: "Kebersihan (Bebas Iklan/Bloat)",
-      icon: "fa-solid fa-broom",
-      winner: "Nothing OS",
-      analysis: "Nothing OS memimpin mutlak dengan Zero Bloatware tanpa promosi sistem sama sekali. HyperOS dan Transsion (Infinix XOS & Tecno HiOS) menjadi dua antarmuka yang paling dikritik warganet karena iklan GetApps dan Palm Store bawaan.",
-      quote: "NothingOS claps HyperOS in bloatware, but both Xiaomi and Transsion need manual ADB debloating to feel truly clean."
-    },
-    {
-      name: "Baterai & Termal",
-      icon: "fa-solid fa-battery-half",
-      winner: "Transsion (Gaming) / ColorOS (Standby)",
-      analysis: "Infinix GT 20 Pro & Note 40 Pro dipuji gamer berkat fitur Bypass Charging (daya langsung ke board tanpa panas baterai). Untuk daya tahan standby harian, ColorOS dan Nothing OS mencatat screen-on-time paling stabil.",
-      quote: "Bypass charging on XOS is something HyperOS desperately needs for Poco/Redmi gaming. 3 hours Genshin and battery stays 38°C."
-    },
-    {
-      name: "Kustomisasi & UI",
-      icon: "fa-solid fa-palette",
-      winner: "Samsung One UI",
-      analysis: "Samsung Good Lock tetap menjadi standar tertinggi kustomisasi mendalam task manager & quick panel. HyperOS unggul di estetika depth wallpaper lockscreen, sementara Transsion menawarkan fitur unik seperti Mecha RGB Loop dan Social Turbo.",
-      quote: "I never said HyperOS isn't customisable, I just said Good Lock on OneUI is on another level for system-wide tweaks."
-    },
-    {
-      name: "Stabilitas & Minim Bug",
-      icon: "fa-solid fa-bug-slash",
-      winner: "Apple iOS / Samsung One UI",
-      analysis: "HyperOS masih menuai keluhan seputar delay notifikasi WhatsApp/Gmail akibat battery saver yang kelewat agresif, serta bug UBL kuis level akun. One UI dan iOS dinilai warganet paling minim gangguan harian.",
-      quote: "HyperOS has aggressive RAM killing that delays notifications until you open the app, OneUI handles background sleep much better."
-    },
-    {
-      name: "Ekosistem & Fitur",
-      icon: "fa-solid fa-network-wired",
-      winner: "Xiaomi HyperOS (IoT) / Apple (Integrasi)",
-      analysis: "Xiaomi memimpin telak di dunia Android lewat HyperConnect (ratusan IoT rumah tangga, tablet interkoneksi, hingga EV SU7). Transsion masih fokus pada fitur esensial seperti clone apps dan wireless MagCharge.",
-      quote: "Redmi Note 13 Pro dengan HyperOS terintegrasi mulus ke TV, tablet, dan TWS saya, ekosistem Xiaomi susah ditandingi brand budget lain."
-    }
-  ];
+  /* -------------------------------------------------------------
+   * 4. Interactive Dimension Deep Dive Inspector
+   * ------------------------------------------------------------- */
 
   function initDimensionInspector() {
     const tabsContainer = document.getElementById("dimTabsGrid");
@@ -907,13 +912,23 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
     }).join("");
 
-    // Load More Visibility
-    if (loadMoreBtn) {
+    // Load More Visibility & Button rendering
+    if (loadMoreWrapper) {
       if (state.displayLimit >= posts.length) {
-        loadMoreBtn.style.display = "none";
+        loadMoreWrapper.innerHTML = "";
       } else {
-        loadMoreBtn.style.display = "inline-flex";
-        loadMoreBtn.innerText = `Muat Lebih Banyak Ulasan (${posts.length - state.displayLimit} lagi tersisa)`;
+        loadMoreWrapper.innerHTML = `
+          <button class="btn btn-secondary" id="dynamicLoadMoreBtn" style="padding: 0.75rem 1.75rem; border-radius: var(--radius-full); font-size: 0.88rem; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+            <i class="fa-solid fa-arrows-rotate"></i> Muat Lebih Banyak Ulasan (${posts.length - state.displayLimit} lagi tersisa)
+          </button>
+        `;
+        const dBtn = document.getElementById("dynamicLoadMoreBtn");
+        if (dBtn) {
+          dBtn.addEventListener("click", () => {
+            state.displayLimit += 12;
+            renderFeed();
+          });
+        }
       }
     }
 
@@ -1190,12 +1205,12 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
-    // Category pills
+    // Category chips
     categoryPills.forEach(pill => {
       pill.addEventListener("click", () => {
         categoryPills.forEach(p => p.classList.remove("active"));
         pill.classList.add("active");
-        state.activeCategory = pill.dataset.cat;
+        state.activeCategory = pill.dataset.cat || "all";
         state.displayLimit = 12;
         renderFeed();
       });
