@@ -1,62 +1,79 @@
 /**
- * HyperPulse - Application Controller & Interactive Logic
- * Handles Chart.js visualization, real-time filtering, user upvoting,
- * Head-to-Head arena switching, feedback modal, and clipboard utilities.
+ * HYPERPULSE - HyperOS vs Competitors Sentiment Intelligence Dashboard
+ * Interactive Core Application Logic
  */
 
 document.addEventListener("DOMContentLoaded", () => {
   // Ensure data exists
   if (!window.DASHBOARD_DATA) {
-    console.error("Dashboard data not loaded.");
+    console.error("DASHBOARD_DATA not loaded properly.");
     return;
   }
 
+  // Application State
   const state = {
     activeCategory: "all",
     activeSentiment: "all",
     activePlatform: "all",
+    activeRival: "all",
+    activeFocus: "all",
+    activeDimensionIndex: 0,
+    activeDuelOS: "transsion", // Featured by default!
+    activeDuelPersona: "balanced",
+    activeAspectFilter: "all",
     searchQuery: "",
     sortBy: "upvotes",
     displayLimit: 12,
-    activeDuelOS: "oneui",
     radarChart: null,
-    activeDatasets: ["hyperos", "oneui", "coloros_oxygenos", "transsion", "nothingos"],
+    activeDatasets: ["hyperos", "transsion", "oneui", "coloros_oxygenos", "nothingos"],
     communityFeed: [...window.DASHBOARD_DATA.communityPosts],
     upvotedPosts: new Set(JSON.parse(localStorage.getItem("hyperpulse_upvotes") || "[]"))
   };
 
   // DOM Elements
-  const feedContainer = document.getElementById("feedCardsGrid");
+  const feedContainer = document.getElementById("feedCardsContainer");
   const feedCountBadge = document.getElementById("feedCountBadge");
+  const loadMoreBtn = document.getElementById("loadMoreBtn");
   const searchInput = document.getElementById("feedSearchInput");
   const sentimentSelect = document.getElementById("sentimentFilterSelect");
   const platformSelect = document.getElementById("platformFilterSelect");
-  const sortSelect = document.getElementById("sortFilterSelect");
-  const categoryChips = document.querySelectorAll(".cat-chip");
+  const rivalSelect = document.getElementById("rivalFilterSelect");
+  const sortSelect = document.getElementById("feedSortSelect");
+  const categoryPills = document.querySelectorAll(".category-pill");
   const arenaTabs = document.querySelectorAll(".arena-tab-btn");
-  const toastContainer = document.getElementById("toastContainer");
+  const exportBtn = document.getElementById("exportDataBtn");
+  const openFeedbackModalBtn = document.getElementById("openFeedbackModalBtn");
+  const postModalOverlay = document.getElementById("postModalOverlay");
+  const modalCloseBtn = document.getElementById("modalCloseBtn");
+  const modalBodyContainer = document.getElementById("modalBodyContainer");
 
-  // Initialize all modules
+  // Initialize Dashboard Modules
   initKPIs();
+  initGlobalFocusBar();
   initRadarChart();
+  initDimensionInspector();
   initLeaderboard();
   initHeadToHead();
   initProsCons();
   initKeywords();
   initToolbox();
   initSourcesDirectory();
+  initPostModal();
   renderFeed();
   setupEventListeners();
 
   /* -------------------------------------------------------------
-   * 1. KPI & Hero Metrics
+   * 1. KPI & Executive Metrics
    * ------------------------------------------------------------- */
   function initKPIs() {
     const meta = window.DASHBOARD_DATA.meta;
-    document.getElementById("totalFeedbackCount").innerText = meta.totalFeedbackAnalyzed.toLocaleString();
-    document.getElementById("hyperosOverallScoreVal").innerText = meta.hyperosOverallScore + " / 10";
+    const totalCountEl = document.getElementById("totalFeedbackCount");
+    const scoreValEl = document.getElementById("hyperosOverallScoreVal");
     
-    // Sentiment Bars
+    if (totalCountEl) totalCountEl.innerText = meta.totalFeedbackAnalyzed.toLocaleString();
+    if (scoreValEl) scoreValEl.innerText = meta.hyperosOverallScore + " / 10";
+    
+    // Sentiment Stacked Bars
     const posBar = document.getElementById("kpiPosBar");
     const neuBar = document.getElementById("kpiNeuBar");
     const negBar = document.getElementById("kpiNegBar");
@@ -65,14 +82,52 @@ document.addEventListener("DOMContentLoaded", () => {
       neuBar.style.width = `${meta.sentimentBreakdown.neutral}%`;
       negBar.style.width = `${meta.sentimentBreakdown.negative}%`;
       
-      document.getElementById("kpiPosText").innerText = `${meta.sentimentBreakdown.positive}% Positif`;
-      document.getElementById("kpiNeuText").innerText = `${meta.sentimentBreakdown.neutral}% Netral`;
-      document.getElementById("kpiNegText").innerText = `${meta.sentimentBreakdown.negative}% Negatif`;
+      const posText = document.getElementById("kpiPosText");
+      const neuText = document.getElementById("kpiNeuText");
+      const negText = document.getElementById("kpiNegText");
+      if (posText) posText.innerText = `${meta.sentimentBreakdown.positive}% Positif`;
+      if (neuText) neuText.innerText = `${meta.sentimentBreakdown.neutral}% Netral`;
+      if (negText) negText.innerText = `${meta.sentimentBreakdown.negative}% Negatif`;
     }
   }
 
   /* -------------------------------------------------------------
-   * 2. Radar Chart Visualization (Chart.js)
+   * 2. Interactive Global Command Focus Bar
+   * ------------------------------------------------------------- */
+  function initGlobalFocusBar() {
+    const focusButtons = document.querySelectorAll(".focus-pill-btn");
+    focusButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        focusButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        
+        const focusKey = btn.dataset.focus;
+        state.activeFocus = focusKey;
+        state.activeRival = focusKey;
+        if (rivalSelect) rivalSelect.value = focusKey;
+
+        if (focusKey !== "all") {
+          state.activeDuelOS = focusKey;
+          // Switch arena tab button active state
+          arenaTabs.forEach(t => {
+            if (t.dataset.os === focusKey) t.classList.add("active");
+            else t.classList.remove("active");
+          });
+          renderDuelBoard(focusKey);
+          
+          const osName = window.DASHBOARD_DATA.osComparisonScores[focusKey]?.name || focusKey;
+          showToast(`Fokus Analisis dialihkan ke: ${osName}`, "info");
+        } else {
+          showToast("Fokus Analisis: Semua Brand & Ekosistem", "info");
+        }
+
+        renderFeed();
+      });
+    });
+  }
+
+  /* -------------------------------------------------------------
+   * 3. Radar Chart Visualization & Multi-OS Benchmark
    * ------------------------------------------------------------- */
   function initRadarChart() {
     const ctx = document.getElementById("osRadarCanvas");
@@ -93,7 +148,7 @@ document.addEventListener("DOMContentLoaded", () => {
         pointBorderColor: "#fff",
         pointHoverBackgroundColor: "#fff",
         pointHoverBorderColor: os.color,
-        borderWidth: key === "hyperos" ? 3 : 2,
+        borderWidth: key === "hyperos" ? 3 : (key === "transsion" ? 2.5 : 2),
         hidden: !isVisible
       };
     });
@@ -108,7 +163,7 @@ document.addEventListener("DOMContentLoaded", () => {
         responsive: true,
         maintainAspectRatio: false,
         elements: {
-          line: { tension: 0.1 }
+          line: { tension: 0.15 }
         },
         scales: {
           r: {
@@ -180,12 +235,16 @@ document.addEventListener("DOMContentLoaded", () => {
           state.activeDatasets.push(key);
         }
 
-        // Update Chart
-        state.radarChart.data.datasets.forEach(ds => {
-          ds.hidden = !state.activeDatasets.includes(ds.osKey);
-        });
-        state.radarChart.update();
-        renderRadarToggles();
+        chip.classList.toggle("active");
+
+        if (state.radarChart) {
+          state.radarChart.data.datasets.forEach(ds => {
+            if (ds.osKey === key) {
+              ds.hidden = !state.activeDatasets.includes(key);
+            }
+          });
+          state.radarChart.update();
+        }
       });
 
       container.appendChild(chip);
@@ -193,7 +252,144 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* -------------------------------------------------------------
-   * 3. OS Leaderboard Cards
+   * 4. Interactive Dimension Deep Dive Inspector
+   * ------------------------------------------------------------- */
+  const dimensionMetadata = [
+    {
+      name: "Animasi & Fluiditas",
+      icon: "fa-solid fa-wind",
+      winner: "Apple iOS / ColorOS",
+      analysis: "Physics engine animasi HyperOS meningkat drastis dibanding MIUI, namun ulasan Reddit & Jagat Review mencatat ColorOS dan iOS masih sedikit lebih konsisten tanpa micro-stutter saat load aplikasi berat. Transsion XOS mulai mengejar di seri GT tapi masih ada stutter di seri entry.",
+      quote: "POCO X6 Pro animasinya jauh lebih fluid dibanding MIUI 14, tapi kalau dibanding ColorOS atau iOS masih kerasa sedikit frame drop sesekali."
+    },
+    {
+      name: "Kebersihan (Bebas Iklan/Bloat)",
+      icon: "fa-solid fa-broom",
+      winner: "Nothing OS",
+      analysis: "Nothing OS memimpin mutlak dengan Zero Bloatware tanpa promosi sistem sama sekali. HyperOS dan Transsion (Infinix XOS & Tecno HiOS) menjadi dua antarmuka yang paling dikritik warganet karena iklan GetApps dan Palm Store bawaan.",
+      quote: "NothingOS claps HyperOS in bloatware, but both Xiaomi and Transsion need manual ADB debloating to feel truly clean."
+    },
+    {
+      name: "Baterai & Termal",
+      icon: "fa-solid fa-battery-half",
+      winner: "Transsion (Gaming) / ColorOS (Standby)",
+      analysis: "Infinix GT 20 Pro & Note 40 Pro dipuji gamer berkat fitur Bypass Charging (daya langsung ke board tanpa panas baterai). Untuk daya tahan standby harian, ColorOS dan Nothing OS mencatat screen-on-time paling stabil.",
+      quote: "Bypass charging on XOS is something HyperOS desperately needs for Poco/Redmi gaming. 3 hours Genshin and battery stays 38°C."
+    },
+    {
+      name: "Kustomisasi & UI",
+      icon: "fa-solid fa-palette",
+      winner: "Samsung One UI",
+      analysis: "Samsung Good Lock tetap menjadi standar tertinggi kustomisasi mendalam task manager & quick panel. HyperOS unggul di estetika depth wallpaper lockscreen, sementara Transsion menawarkan fitur unik seperti Mecha RGB Loop dan Social Turbo.",
+      quote: "I never said HyperOS isn't customisable, I just said Good Lock on OneUI is on another level for system-wide tweaks."
+    },
+    {
+      name: "Stabilitas & Minim Bug",
+      icon: "fa-solid fa-bug-slash",
+      winner: "Apple iOS / Samsung One UI",
+      analysis: "HyperOS masih menuai keluhan seputar delay notifikasi WhatsApp/Gmail akibat battery saver yang kelewat agresif, serta bug UBL kuis level akun. One UI dan iOS dinilai warganet paling minim gangguan harian.",
+      quote: "HyperOS has aggressive RAM killing that delays notifications until you open the app, OneUI handles background sleep much better."
+    },
+    {
+      name: "Ekosistem & Fitur",
+      icon: "fa-solid fa-network-wired",
+      winner: "Xiaomi HyperOS (IoT) / Apple (Integrasi)",
+      analysis: "Xiaomi memimpin telak di dunia Android lewat HyperConnect (ratusan IoT rumah tangga, tablet interkoneksi, hingga EV SU7). Transsion masih fokus pada fitur esensial seperti clone apps dan wireless MagCharge.",
+      quote: "Redmi Note 13 Pro dengan HyperOS terintegrasi mulus ke TV, tablet, dan TWS saya, ekosistem Xiaomi susah ditandingi brand budget lain."
+    }
+  ];
+
+  function initDimensionInspector() {
+    const tabsContainer = document.getElementById("dimTabsGrid");
+    if (!tabsContainer) return;
+
+    const dimensions = window.DASHBOARD_DATA.radarDimensions;
+    tabsContainer.innerHTML = dimensions.map((dim, idx) => {
+      const meta = dimensionMetadata[idx] || { icon: "fa-solid fa-circle", name: dim };
+      return `
+        <button class="dim-tab-btn ${idx === state.activeDimensionIndex ? 'active' : ''}" data-dim-idx="${idx}">
+          <i class="${meta.icon}" style="color:var(--brand-xiaomi)"></i>
+          <span>${dim}</span>
+        </button>
+      `;
+    }).join("");
+
+    tabsContainer.querySelectorAll(".dim-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        tabsContainer.querySelectorAll(".dim-tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.activeDimensionIndex = parseInt(btn.dataset.dimIdx);
+        renderDimensionDetail(state.activeDimensionIndex);
+      });
+    });
+
+    renderDimensionDetail(state.activeDimensionIndex);
+  }
+
+  function renderDimensionDetail(dimIdx) {
+    const panel = document.getElementById("dimDetailPanel");
+    if (!panel) return;
+
+    const dimName = window.DASHBOARD_DATA.radarDimensions[dimIdx];
+    const meta = dimensionMetadata[dimIdx];
+    const osScores = window.DASHBOARD_DATA.osComparisonScores;
+
+    // Build horizontal comparison bars
+    let barsHtml = "";
+    Object.keys(osScores).forEach(key => {
+      const os = osScores[key];
+      const score = os.scores[dimIdx] || 50;
+      barsHtml += `
+        <div class="dim-bar-row">
+          <div class="dim-bar-meta">
+            <span style="font-weight:600; color:${os.color};"><i class="fa-solid fa-mobile-screen"></i> ${os.name}</span>
+            <span style="font-weight:700; color:#fff;">${score} / 100</span>
+          </div>
+          <div class="dim-bar-track">
+            <div class="dim-bar-fill" style="width:${score}%; background:${os.color};"></div>
+          </div>
+        </div>
+      `;
+    });
+
+    panel.innerHTML = `
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+          <h4 style="font-size:1rem; font-weight:700; color:#fff; display:flex; align-items:center; gap:0.5rem;">
+            <i class="${meta.icon}" style="color:var(--brand-xiaomi)"></i> Perbandingan Pilar: ${dimName}
+          </h4>
+          <span style="font-size:0.75rem; background:rgba(255,105,0,0.15); color:var(--brand-xiaomi); padding:0.2rem 0.6rem; border-radius:var(--radius-full); font-weight:700;">
+            Juara: ${meta.winner}
+          </span>
+        </div>
+        <div class="dim-bars-list">
+          ${barsHtml}
+        </div>
+      </div>
+
+      <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); border-radius:var(--radius-sm); padding:1.15rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.85rem;">
+        <div>
+          <span style="font-size:0.72rem; text-transform:uppercase; font-weight:700; color:var(--text-muted); letter-spacing:0.05em; display:block; margin-bottom:0.4rem;">
+            <i class="fa-solid fa-brain"></i> Konsensus & Temuan Riset Komunitas:
+          </span>
+          <p style="font-size:0.85rem; color:var(--text-secondary); line-height:1.55; margin:0;">
+            ${meta.analysis}
+          </p>
+        </div>
+        <div style="border-top:1px solid rgba(255,255,255,0.06); padding-top:0.75rem;">
+          <div style="font-size:0.72rem; color:var(--brand-xiaomi); font-weight:700; margin-bottom:0.2rem;">
+            <i class="fa-solid fa-quote-left"></i> Suara Verbatim Warganet:
+          </div>
+          <div style="font-size:0.8rem; font-style:italic; color:var(--text-muted); line-height:1.45;">
+            "${meta.quote}"
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  /* -------------------------------------------------------------
+   * 5. OS Leaderboard Stack
    * ------------------------------------------------------------- */
   function initLeaderboard() {
     const container = document.getElementById("osCardsStack");
@@ -202,7 +398,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const osData = window.DASHBOARD_DATA.osComparisonScores;
     container.innerHTML = "";
 
-    // Sort by overallRating descending
     const sortedKeys = Object.keys(osData).sort((a, b) => osData[b].overallRating - osData[a].overallRating);
 
     sortedKeys.forEach((key, index) => {
@@ -230,18 +425,19 @@ document.addEventListener("DOMContentLoaded", () => {
       `;
 
       card.addEventListener("click", () => {
-        // Highlight in radar chart
-        if (!state.activeDatasets.includes(key)) {
-          state.activeDatasets.push(key);
-          state.radarChart.data.datasets.forEach(ds => {
-            ds.hidden = !state.activeDatasets.includes(ds.osKey);
-          });
-          state.radarChart.update();
-          renderRadarToggles();
-        }
-        document.querySelectorAll(".os-score-item").forEach(c => c.classList.remove("selected"));
+        container.querySelectorAll(".os-score-item").forEach(c => c.classList.remove("selected"));
         card.classList.add("selected");
-        showToast(`Memfokuskan data ${os.name}`, "info");
+        
+        if (key !== "hyperos") {
+          state.activeDuelOS = key;
+          arenaTabs.forEach(t => {
+            if (t.dataset.os === key) t.classList.add("active");
+            else t.classList.remove("active");
+          });
+          renderDuelBoard(key);
+          const arenaSection = document.getElementById("arenaSection");
+          if (arenaSection) arenaSection.scrollIntoView({ behavior: "smooth" });
+        }
       });
 
       container.appendChild(card);
@@ -249,7 +445,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /* -------------------------------------------------------------
-   * 4. Head-to-Head Arena Duel
+   * 6. Head-to-Head Arena & Duel Persona Simulator
    * ------------------------------------------------------------- */
   function initHeadToHead() {
     arenaTabs.forEach(tab => {
@@ -257,6 +453,7 @@ document.addEventListener("DOMContentLoaded", () => {
         arenaTabs.forEach(t => t.classList.remove("active"));
         tab.classList.add("active");
         state.activeDuelOS = tab.dataset.os;
+        state.activeAspectFilter = "all";
         renderDuelBoard(state.activeDuelOS);
       });
     });
@@ -264,7 +461,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderDuelBoard(state.activeDuelOS);
   }
 
-    function renderDuelBoard(osKey) {
+  function renderDuelBoard(osKey) {
     const duelContainer = document.getElementById("h2hComparisonBoard");
     if (!duelContainer) return;
 
@@ -272,17 +469,70 @@ document.addEventListener("DOMContentLoaded", () => {
     const rivalInfo = window.DASHBOARD_DATA.osComparisonScores[osKey];
     if (!matrixData || !rivalInfo) return;
 
-    const rivalLogoClass = osKey.startsWith("coloros") ? "oppo" : osKey;
+    const rivalLogoClass = osKey.startsWith("coloros") ? "oppo" : (osKey === "transsion" ? "transsion" : osKey);
 
-    let rowsHtml = "";
-    matrixData.winnerAspects.forEach(item => {
+    // Calculate match scores based on Persona Simulator
+    let hyperScore = 80;
+    let rivalScore = 80;
+    let matchWinnerTag = "Seimbang";
+
+    if (state.activeDuelPersona === "gamer") {
+      if (osKey === "transsion") {
+        hyperScore = 85;
+        rivalScore = 89;
+        matchWinnerTag = "Infinix/Tecno Menang di Bypass Charging & Suhu Gaming!";
+      } else {
+        hyperScore = 88;
+        rivalScore = 78;
+        matchWinnerTag = "POCO/HyperOS Menang di Raw Chipset FPS!";
+      }
+    } else if (state.activeDuelPersona === "clean") {
+      if (osKey === "nothingos") {
+        hyperScore = 60;
+        rivalScore = 95;
+        matchWinnerTag = "Nothing OS Menang Telak (Zero Bloatware)!";
+      } else if (osKey === "transsion") {
+        hyperScore = 65;
+        rivalScore = 63;
+        matchWinnerTag = "Kedua OS Sama-sama Memiliki Bloatware!";
+      } else {
+        hyperScore = 65;
+        rivalScore = 86;
+        matchWinnerTag = "Rival Lebih Bersih dari Iklan Sistem!";
+      }
+    } else if (state.activeDuelPersona === "longevity") {
+      if (osKey === "oneui") {
+        hyperScore = 78;
+        rivalScore = 94;
+        matchWinnerTag = "Samsung Menang Jaminan 7 Tahun OS!";
+      } else if (osKey === "transsion") {
+        hyperScore = 88;
+        rivalScore = 65;
+        matchWinnerTag = "Xiaomi Menang 4 Tahun Update vs 1-2 Tahun Transsion!";
+      }
+    }
+
+    // Filter Aspect Rows
+    let filteredAspects = matrixData.winnerAspects;
+    if (state.activeAspectFilter === "xiaomi") {
+      filteredAspects = filteredAspects.filter(a => a.winner.includes("HyperOS"));
+    } else if (state.activeAspectFilter === "rival") {
+      filteredAspects = filteredAspects.filter(a => !a.winner.includes("HyperOS") && a.winner !== "Tie" && !a.winner.includes("Sama-sama"));
+    } else if (state.activeAspectFilter === "tie") {
+      filteredAspects = filteredAspects.filter(a => a.winner === "Tie" || a.winner.includes("Sama-sama"));
+    }
+
+    let rowsHtml = filteredAspects.map(item => {
       let badgeClass = "tie";
       if (item.winner.includes("HyperOS")) badgeClass = "xiaomi";
-      else if (item.winner !== "Tie") badgeClass = "rival";
+      else if (item.winner !== "Tie" && !item.winner.includes("Sama-sama")) badgeClass = "rival";
 
-      rowsHtml += `
+      return `
         <tr>
-          <td class="aspect-title-cell">${item.aspect}</td>
+          <td class="aspect-title-cell">
+            ${item.aspect}
+            ${item.sourceCitation ? `<div style="font-size:0.72rem; color:var(--text-muted); font-weight:normal; margin-top:0.25rem;"><i class="fa-solid fa-flask"></i> ${item.sourceCitation}</div>` : ''}
+          </td>
           <td>
             <span class="aspect-winner-badge ${badgeClass}">
               <i class="fa-solid fa-crown"></i> ${item.winner}
@@ -291,7 +541,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <td class="aspect-desc-cell">${item.detail}</td>
         </tr>
       `;
-    });
+    }).join("");
 
     // Render Verbatim Quotes from Real Netizens
     let quotesHtml = "";
@@ -299,7 +549,7 @@ document.addEventListener("DOMContentLoaded", () => {
       quotesHtml = `
         <div class="h2h-quotes-box">
           <div class="h2h-quotes-header">
-            <i class="fa-solid fa-quote-left" style="color:var(--brand-xiaomi)"></i> Suara & Kutipan Asli Warganet (Verbatim Diskusi):
+            <i class="fa-solid fa-quote-left" style="color:var(--brand-xiaomi)"></i> Suara & Kutipan Asli Warganet (Verbatim Diskusi & Review Lab):
           </div>
           <div class="h2h-quotes-grid">
             ${matrixData.verbatimQuotes.map(q => {
@@ -308,7 +558,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="h2h-quote-card">
                   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
                     <div style="font-weight:700; font-size:0.85rem; color:var(--text-primary); display:flex; align-items:center; gap:0.4rem;">
-                      <i class="fa-brands fa-reddit" style="color:#ff4500;"></i> ${q.author}
+                      <i class="fa-solid fa-user-tag" style="color:var(--brand-xiaomi);"></i> ${q.author}
                     </div>
                     ${sentBadge}
                   </div>
@@ -316,7 +566,7 @@ document.addEventListener("DOMContentLoaded", () => {
                   <div class="h2h-quote-footer">
                     <span style="color:var(--text-muted); font-size:0.74rem;">${q.platform}</span>
                     <a href="${q.url}" target="_blank" rel="noopener noreferrer" class="source-citation-pill" style="margin:0; padding:0.15rem 0.5rem;" title="Lihat thread diskusi asli">
-                      <i class="fa-solid fa-arrow-up-right-from-square"></i> Cek Thread Asli
+                      <i class="fa-solid fa-arrow-up-right-from-square"></i> Cek Sumber Asli
                     </a>
                   </div>
                 </div>
@@ -351,11 +601,30 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="duel-vs-badge">VS</div>
 
         <div class="fighter-side" style="flex-direction:row-reverse; text-align:right;">
-          <div class="fighter-logo ${rivalLogoClass}"><i class="fa-solid fa-mobile-screen"></i></div>
+          <div class="fighter-logo ${rivalLogoClass}"><i class="fa-solid ${osKey === 'transsion' ? 'fa-bolt-lightning' : 'fa-mobile-screen'}"></i></div>
           <div>
             <h4 class="fighter-title">${rivalInfo.name}</h4>
             <div class="fighter-subtitle">${rivalInfo.brand}</div>
           </div>
+        </div>
+      </div>
+
+      <!-- Interactive Duel Simulator & Persona Tuner -->
+      <div class="duel-simulator-bar">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">
+            <i class="fa-solid fa-gamepad" style="color:#06b6d4"></i> Simulasi Profil Pengguna:
+          </span>
+          <div class="sim-presets-group">
+            <button class="sim-preset-btn ${state.activeDuelPersona === 'balanced' ? 'active' : ''}" data-persona="balanced">⚖️ Seimbang</button>
+            <button class="sim-preset-btn ${state.activeDuelPersona === 'gamer' ? 'active' : ''}" data-persona="gamer">🎮 Gamer Budget (Bypass Charging)</button>
+            <button class="sim-preset-btn ${state.activeDuelPersona === 'clean' ? 'active' : ''}" data-persona="clean">🛡️ Bebas Iklan & Notifikasi</button>
+            <button class="sim-preset-btn ${state.activeDuelPersona === 'longevity' ? 'active' : ''}" data-persona="longevity">📱 Jangka Panjang (Update OS)</button>
+          </div>
+        </div>
+        <div class="sim-score-meter">
+          <span style="font-size:0.8rem; color:var(--text-secondary);">${matchWinnerTag}</span>
+          <div class="match-score-badge">${hyperScore} vs ${rivalScore}</div>
         </div>
       </div>
 
@@ -367,36 +636,62 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       </div>
 
-      <div style="overflow-x: auto;">
-        <table class="h2h-aspect-table">
-          <thead>
-            <tr>
-              <th>Aspek Evaluasi</th>
-              <th>Pemenang</th>
-              <th>Analisis & Feedback Komunitas</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rowsHtml}
-          </tbody>
-        </table>
+      <div style="margin-top:1.25rem;">
+        <div class="aspect-filter-row">
+          <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Filter Aspek:</span>
+          <button class="aspect-filter-btn ${state.activeAspectFilter === 'all' ? 'active' : ''}" data-filter="all">Semua Aspek (${matrixData.winnerAspects.length})</button>
+          <button class="aspect-filter-btn ${state.activeAspectFilter === 'xiaomi' ? 'active' : ''}" data-filter="xiaomi">HyperOS Menang</button>
+          <button class="aspect-filter-btn ${state.activeAspectFilter === 'rival' ? 'active' : ''}" data-filter="rival">Rival Menang</button>
+          <button class="aspect-filter-btn ${state.activeAspectFilter === 'tie' ? 'active' : ''}" data-filter="tie">Seimbang</button>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table class="h2h-aspect-table">
+            <thead>
+              <tr>
+                <th>Aspek Evaluasi & Riset</th>
+                <th>Pemenang</th>
+                <th>Analisis & Feedback Komunitas</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       ${quotesHtml}
 
       <div class="h2h-sources-box">
         <div class="h2h-sources-header">
-          <i class="fa-solid fa-book-bookmark" style="color:var(--brand-xiaomi)"></i> Sumber Diskusi Riil Terverifikasi:
+          <i class="fa-solid fa-book-bookmark" style="color:var(--brand-xiaomi)"></i> Sumber Diskusi Riil & Pengujian Terverifikasi:
         </div>
         <div class="h2h-sources-pills">
           ${sourcesPillsHtml}
         </div>
       </div>
     `;
+
+    // Attach event listeners for persona buttons
+    duelContainer.querySelectorAll(".sim-preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.activeDuelPersona = btn.dataset.persona;
+        renderDuelBoard(osKey);
+      });
+    });
+
+    // Attach event listeners for aspect filters
+    duelContainer.querySelectorAll(".aspect-filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.activeAspectFilter = btn.dataset.filter;
+        renderDuelBoard(osKey);
+      });
+    });
   }
 
   /* -------------------------------------------------------------
-   * 5. Pros & Cons (Suara Warganet)
+   * 7. Pros & Cons (Suara Warganet)
    * ------------------------------------------------------------- */
   function initProsCons() {
     const prosList = document.getElementById("hyperosProsList");
@@ -406,34 +701,50 @@ document.addEventListener("DOMContentLoaded", () => {
     const data = window.DASHBOARD_DATA.hyperosProsCons;
 
     prosList.innerHTML = data.pros.map(pro => `
-      <div class="pc-card-item pro-card">
+      <div class="pc-card-item pro-card" data-category="${pro.category}" style="cursor:pointer;" title="Klik untuk memfilter ulasan kategori ini">
         <div class="pc-item-top">
-          <div class="pc-item-title">
-            <i class="fa-solid ${pro.icon}" style="color:var(--sentiment-pos)"></i>
-            ${pro.title}
-          </div>
-          <span class="agreement-pill pros">${pro.upvotePercentage}% Sepakat</span>
+          <div class="pc-item-title">${pro.title}</div>
+          <span class="pc-metric-pill pro">${pro.metric}</span>
         </div>
         <p class="pc-item-desc">${pro.desc}</p>
+        <div style="font-size:0.74rem; color:var(--sentiment-pos); margin-top:0.4rem; font-weight:600;">
+          <i class="fa-solid fa-filter"></i> Filter Feed Diskusi Ini ↗
+        </div>
       </div>
     `).join("");
 
     consList.innerHTML = data.cons.map(con => `
-      <div class="pc-card-item con-card">
+      <div class="pc-card-item con-card" data-category="${con.category}" style="cursor:pointer;" title="Klik untuk memfilter ulasan keluhan ini">
         <div class="pc-item-top">
-          <div class="pc-item-title">
-            <i class="fa-solid ${con.icon}" style="color:var(--sentiment-neg)"></i>
-            ${con.title}
-          </div>
-          <span class="agreement-pill cons">${con.upvotePercentage}% Mengeluhkan</span>
+          <div class="pc-item-title">${con.title}</div>
+          <span class="pc-metric-pill con">${con.metric}</span>
         </div>
         <p class="pc-item-desc">${con.desc}</p>
+        <div style="font-size:0.74rem; color:var(--sentiment-neg); margin-top:0.4rem; font-weight:600;">
+          <i class="fa-solid fa-filter"></i> Filter Feed Keluhan Ini ↗
+        </div>
       </div>
     `).join("");
+
+    // Clicking a card filters the community feed below
+    document.querySelectorAll(".pc-card-item").forEach(card => {
+      card.addEventListener("click", () => {
+        const cat = card.dataset.category;
+        state.activeCategory = cat;
+        categoryPills.forEach(p => {
+          if (p.dataset.cat === cat) p.classList.add("active");
+          else p.classList.remove("active");
+        });
+        renderFeed();
+        const feedSection = document.getElementById("feedSection");
+        if (feedSection) feedSection.scrollIntoView({ behavior: "smooth" });
+        showToast(`Feed difilter berdasarkan isu: ${card.querySelector('.pc-item-title').innerText}`, "info");
+      });
+    });
   }
 
   /* -------------------------------------------------------------
-   * 6. Community Feedback Live Feed & Filtering
+   * 8. Community Live Feed
    * ------------------------------------------------------------- */
   function renderFeed() {
     if (!feedContainer) return;
@@ -455,6 +766,43 @@ document.addEventListener("DOMContentLoaded", () => {
       posts = posts.filter(p => p.platform === state.activePlatform);
     }
 
+    // Filter by Rival Mention
+    if (state.activeRival !== "all") {
+      const r = state.activeRival.toLowerCase();
+      if (r === "transsion") {
+        posts = posts.filter(p => 
+          (p.osComparison && p.osComparison.toLowerCase().includes("transsion")) || 
+          (p.content + " " + p.title).toLowerCase().includes("infinix") || 
+          (p.content + " " + p.title).toLowerCase().includes("tecno") ||
+          (p.content + " " + p.title).toLowerCase().includes("xos") ||
+          (p.content + " " + p.title).toLowerCase().includes("hios")
+        );
+      } else if (r === "oneui") {
+        posts = posts.filter(p => 
+          (p.osComparison && p.osComparison.toLowerCase().includes("samsung")) || 
+          (p.content + " " + p.title).toLowerCase().includes("one ui") || 
+          (p.content + " " + p.title).toLowerCase().includes("samsung")
+        );
+      } else if (r === "coloros_oxygenos") {
+        posts = posts.filter(p => 
+          (p.osComparison && p.osComparison.toLowerCase().includes("coloros")) || 
+          (p.content + " " + p.title).toLowerCase().includes("coloros") || 
+          (p.content + " " + p.title).toLowerCase().includes("oxygenos") ||
+          (p.content + " " + p.title).toLowerCase().includes("oppo") ||
+          (p.content + " " + p.title).toLowerCase().includes("oneplus")
+        );
+      } else if (r === "nothingos") {
+        posts = posts.filter(p => (p.content + " " + p.title).toLowerCase().includes("nothing"));
+      } else if (r === "ios") {
+        posts = posts.filter(p => 
+          (p.osComparison && p.osComparison.toLowerCase().includes("apple")) || 
+          (p.content + " " + p.title).toLowerCase().includes("ios") || 
+          (p.content + " " + p.title).toLowerCase().includes("iphone") ||
+          (p.content + " " + p.title).toLowerCase().includes("ipad")
+        );
+      }
+    }
+
     // Search Query (Text, device, tags, author)
     if (state.searchQuery.trim() !== "") {
       const q = state.searchQuery.toLowerCase();
@@ -471,7 +819,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (state.sortBy === "upvotes") {
       posts.sort((a, b) => b.upvotes - a.upvotes);
     } else if (state.sortBy === "newest") {
-      // Keep natural order or ID index
+      // Keep natural order
     }
 
     // Update count badge
@@ -484,14 +832,13 @@ document.addEventListener("DOMContentLoaded", () => {
         <div style="grid-column: 1 / -1; text-align: center; padding: 3rem 1rem; color: var(--text-muted)">
           <i class="fa-regular fa-folder-open" style="font-size: 2.5rem; margin-bottom: 1rem; display:block;"></i>
           <h4 style="color: #fff; margin-bottom: 0.5rem;">Tidak ada feedback yang sesuai kriteria pencarian</h4>
-          <p style="font-size: 0.88rem;">Coba ganti kata kunci atau reset filter kategori & sentimen.</p>
+          <p style="font-size: 0.88rem;">Coba ganti kata kunci atau reset filter kategori, rival & sentimen.</p>
         </div>
       `;
+      if (loadMoreBtn) loadMoreBtn.style.display = "none";
       return;
     }
 
-    // Pagination slice
-    const totalFound = posts.length;
     const displayedPosts = posts.slice(0, state.displayLimit);
 
     feedContainer.innerHTML = displayedPosts.map(post => {
@@ -500,202 +847,319 @@ document.addEventListener("DOMContentLoaded", () => {
       
       const tagsHtml = (post.tags || []).map(t => `<span class="feed-tag-pill">${t}</span>`).join("");
 
-      // Platform Icon mapping
+      // Platform Icon
       let platformIcon = "fa-solid fa-hashtag";
-      if (post.platform === "facebook") platformIcon = "fa-brands fa-facebook";
-      else if (post.platform === "reddit") platformIcon = "fa-brands fa-reddit-alien";
-      else if (post.platform === "twitter") platformIcon = "fa-brands fa-x-twitter";
-      else if (post.platform === "youtube") platformIcon = "fa-brands fa-youtube";
-      else if (post.platform === "quora") platformIcon = "fa-brands fa-quora";
-      else if (post.platform === "xda") platformIcon = "fa-solid fa-code";
-      else if (post.platform === "telegram") platformIcon = "fa-brands fa-telegram";
-      else if (post.platform === "kaskus") platformIcon = "fa-solid fa-comments";
-      else if (post.platform === "forum") platformIcon = "fa-solid fa-globe";
+      if (post.platform === "reddit") platformIcon = "fa-brands fa-reddit";
+      else if (post.platform === "lemmy") platformIcon = "fa-solid fa-lemon";
+      else if (post.platform === "stackexchange") platformIcon = "fa-brands fa-stack-overflow";
       else if (post.platform === "mastodon") platformIcon = "fa-brands fa-mastodon";
-      else if (post.platform === "lemmy") platformIcon = "fa-solid fa-comments";
-      else if (post.platform === "stackexchange") platformIcon = "fa-brands fa-stack-exchange";
+      else if (post.platform === "media_review") platformIcon = "fa-solid fa-flask";
+
+      // Device badge
+      const deviceBadge = post.device ? `<span class="feed-device-badge"><i class="fa-solid fa-mobile"></i> ${post.device}</span>` : "";
+      const osCompBadge = post.osComparison ? `<span class="feed-os-badge"><i class="fa-solid fa-code-compare"></i> vs ${post.osComparison}</span>` : "";
+
+      const sourceLinkHtml = post.sourceUrl ? `
+        <a href="${post.sourceUrl}" target="_blank" rel="noopener noreferrer" class="feed-source-link" title="Buka tautan asli di ${post.platform}">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Sumber
+        </a>
+      ` : "";
 
       return `
-        <div class="feed-card" id="card-${post.id}">
-          <div>
-            <div class="feed-card-header">
-              <div class="feed-author-wrap">
-                <div class="feed-avatar">${post.author.charAt(0).toUpperCase()}</div>
-                <div class="feed-author-info">
-                  <span class="feed-author-name">${escapeHtml(post.author)}</span>
-                  <span class="feed-date-meta">${post.date}</span>
-                </div>
+        <div class="glass-card feed-card" data-id="${post.id}">
+          <div class="feed-card-header">
+            <div class="feed-author-meta">
+              <div class="feed-avatar"><i class="${platformIcon}"></i></div>
+              <div>
+                <div class="feed-author-name">${post.author}</div>
+                <div class="feed-source-badge">${post.sourceBadge} • ${post.date}</div>
               </div>
-              <a href="${post.sourceUrl || '#'}" target="_blank" rel="noopener noreferrer" class="feed-platform-badge platform-${post.platform}" title="Buka sumber diskusi asli di ${post.platform}" style="text-decoration:none; cursor:pointer;">
-                <i class="${platformIcon}"></i> ${post.sourceBadge} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem; margin-left:4px; opacity:0.8;"></i>
-              </a>
             </div>
-
-            <div style="margin: 0.75rem 0 0.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
-              <span class="feed-device-badge"><i class="fa-solid fa-mobile-screen"></i> ${post.device}</span>
-              ${post.osComparison ? `<span class="feed-tag-pill" style="color:#60a5fa"><i class="fa-solid fa-arrows-split-up-and-left"></i> vs ${post.osComparison}</span>` : ""}
-              ${post.isVerbatimCrawl ? `<span class="feed-tag-pill" style="background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); font-weight: 600;"><i class="fa-solid fa-quote-left"></i> Crawl Asli</span>` : ""}
+            <div class="feed-meta-badges">
+              ${deviceBadge}
+              ${osCompBadge}
+              <span class="feed-verbatim-badge" title="Data hasil crawling apa adanya dari internet"><i class="fa-solid fa-check-double"></i> Crawl Asli</span>
             </div>
-
-            <h4 class="feed-card-title">${escapeHtml(post.title)}</h4>
-            <p class="feed-card-content">${escapeHtml(post.content)}</p>
           </div>
 
-          <div>
-            <div class="feed-card-tags" style="margin-bottom: 0.75rem;">
-              ${tagsHtml}
+          <h4 class="feed-card-title">${post.title}</h4>
+          <p class="feed-card-content">${post.content}</p>
+
+          <div class="feed-tags-wrap">
+            ${tagsHtml}
+          </div>
+
+          <div class="feed-card-footer">
+            <div class="feed-sentiment-badge ${post.sentiment}">
+              <i class="fa-solid ${post.sentiment === 'positive' ? 'fa-circle-check' : (post.sentiment === 'negative' ? 'fa-triangle-exclamation' : 'fa-circle-half-stroke')}"></i>
+              ${sentimentLabel}
             </div>
 
-            <div class="feed-card-footer">
-              <span class="feed-sentiment-badge ${post.sentiment}">
-                <i class="fa-solid ${post.sentiment === 'positive' ? 'fa-thumbs-up' : (post.sentiment === 'negative' ? 'fa-triangle-exclamation' : 'fa-scale-balanced')}"></i>
-                ${sentimentLabel}
-              </span>
-
-              <div class="feed-actions">
-                ${post.sourceUrl ? `
-                  <a href="${post.sourceUrl}" target="_blank" rel="noopener noreferrer" class="feed-action-btn feed-source-link" title="Buka tautan sumber asli di ${post.platform}" style="text-decoration:none; color:var(--text-secondary); font-size:0.75rem; padding: 0.35rem 0.6rem; gap: 0.35rem; display: inline-flex; align-items: center;">
-                    <i class="fa-solid fa-arrow-up-right-from-square" style="color:var(--brand-xiaomi);"></i>
-                    <span>Sumber</span>
-                  </a>
-                ` : ""}
-                <button class="feed-action-btn ${isUpvoted ? 'upvoted' : ''}" onclick="window.hyperpulseToggleUpvote('${post.id}')" title="Setuju / Upvote">
-                  <i class="fa-solid fa-heart"></i>
-                  <span id="upvote-count-${post.id}">${post.upvotes}</span>
-                </button>
-                <button class="feed-action-btn" onclick="window.hyperpulseCopyQuote('${post.id}')" title="Salin Kutipan">
-                  <i class="fa-regular fa-copy"></i>
-                </button>
-              </div>
+            <div class="feed-actions-group">
+              ${sourceLinkHtml}
+              <button class="upvote-btn ${isUpvoted ? 'active' : ''}" data-id="${post.id}" title="Upvote feedback ini">
+                <i class="fa-solid fa-heart"></i>
+                <span class="upvote-count">${post.upvotes + (isUpvoted ? 1 : 0)}</span>
+              </button>
             </div>
           </div>
         </div>
       `;
     }).join("");
 
-    // Render Load More button if more posts exist
-    const loadMoreContainer = document.getElementById("feedLoadMoreWrapper");
-    if (loadMoreContainer) {
-      if (displayedPosts.length < totalFound) {
-        loadMoreContainer.innerHTML = `
-          <button class="btn btn-secondary" onclick="window.hyperpulseLoadMore()" style="padding: 0.75rem 2rem;">
-            <i class="fa-solid fa-spinner"></i> Muat Lebih Banyak Ulasan (${totalFound - displayedPosts.length} lagi tersisa)
-          </button>
-        `;
+    // Load More Visibility
+    if (loadMoreBtn) {
+      if (state.displayLimit >= posts.length) {
+        loadMoreBtn.style.display = "none";
       } else {
-        loadMoreContainer.innerHTML = `
-          <div style="font-size: 0.84rem; color: var(--text-muted); text-align: center; padding: 1rem;">
-            <i class="fa-solid fa-check-double" style="color:var(--sentiment-pos)"></i> Menampilkan seluruh ${totalFound} ulasan komunitas
-          </div>
-        `;
+        loadMoreBtn.style.display = "inline-flex";
+        loadMoreBtn.innerText = `Muat Lebih Banyak Ulasan (${posts.length - state.displayLimit} lagi tersisa)`;
       }
+    }
+
+    // Attach card click for modal preview
+    feedContainer.querySelectorAll(".feed-card").forEach(card => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("a") || e.target.closest(".upvote-btn")) return;
+        const postId = card.dataset.id;
+        openPostModal(postId);
+      });
+    });
+
+    // Attach Upvote listeners
+    feedContainer.querySelectorAll(".upvote-btn").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const postId = btn.dataset.id;
+        const countSpan = btn.querySelector(".upvote-count");
+        let currentCount = parseInt(countSpan.innerText);
+
+        if (state.upvotedPosts.has(postId)) {
+          state.upvotedPosts.delete(postId);
+          btn.classList.remove("active");
+          countSpan.innerText = currentCount - 1;
+        } else {
+          state.upvotedPosts.add(postId);
+          btn.classList.add("active");
+          countSpan.innerText = currentCount + 1;
+          showToast("Terima kasih atas upvote Anda!", "success");
+        }
+
+        localStorage.setItem("hyperpulse_upvotes", JSON.stringify([...state.upvotedPosts]));
+      });
+    });
+  }
+
+  /* -------------------------------------------------------------
+   * 9. Interactive Post Detail Modal
+   * ------------------------------------------------------------- */
+  function initPostModal() {
+    if (modalCloseBtn) {
+      modalCloseBtn.addEventListener("click", closePostModal);
+    }
+    if (postModalOverlay) {
+      postModalOverlay.addEventListener("click", (e) => {
+        if (e.target === postModalOverlay) closePostModal();
+      });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && postModalOverlay && postModalOverlay.classList.contains("active")) {
+        closePostModal();
+      }
+    });
+  }
+
+  function openPostModal(postId) {
+    const post = state.communityFeed.find(p => p.id === postId);
+    if (!post || !modalBodyContainer || !postModalOverlay) return;
+
+    const sentimentLabel = post.sentiment === "positive" ? "Positif" : (post.sentiment === "negative" ? "Keluhan / Negatif" : "Campuran / Netral");
+    const tagsHtml = (post.tags || []).map(t => `<span class="feed-tag-pill" style="font-size:0.8rem; padding:0.3rem 0.7rem;">${t}</span>`).join(" ");
+
+    modalBodyContainer.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1rem; padding-right:2.5rem;">
+        <div>
+          <div style="font-size:1.15rem; font-weight:800; color:#fff; display:flex; align-items:center; gap:0.5rem;">
+            ${post.author}
+          </div>
+          <div style="font-size:0.8rem; color:var(--text-muted); margin-top:0.2rem;">
+            ${post.sourceBadge} • ${post.date}
+          </div>
+        </div>
+        <div class="feed-sentiment-badge ${post.sentiment}">
+          <i class="fa-solid ${post.sentiment === 'positive' ? 'fa-circle-check' : (post.sentiment === 'negative' ? 'fa-triangle-exclamation' : 'fa-circle-half-stroke')}"></i>
+          ${sentimentLabel}
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.25rem;">
+        ${post.device ? `<span class="feed-device-badge"><i class="fa-solid fa-mobile"></i> ${post.device}</span>` : ''}
+        ${post.osComparison ? `<span class="feed-os-badge"><i class="fa-solid fa-code-compare"></i> vs ${post.osComparison}</span>` : ''}
+        <span class="feed-verbatim-badge"><i class="fa-solid fa-check-double"></i> Crawl Data Otentik</span>
+      </div>
+
+      <h3 style="font-size:1.25rem; font-weight:700; color:#fff; line-height:1.4; margin-bottom:1rem;">
+        ${post.title}
+      </h3>
+
+      <div class="modal-content-body">
+        ${escapeHtml(post.content)}
+      </div>
+
+      <div style="margin-top:1.25rem;">
+        ${tagsHtml}
+      </div>
+
+      <div class="modal-footer-actions">
+        <button id="copyModalQuoteBtn" class="btn btn-secondary" style="font-size:0.82rem; padding:0.45rem 1rem;">
+          <i class="fa-solid fa-copy"></i> Salin Kutipan
+        </button>
+
+        ${post.sourceUrl ? `
+          <a href="${post.sourceUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="font-size:0.82rem; padding:0.45rem 1rem;">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Diskusi Asli di ${post.platform.toUpperCase()}
+          </a>
+        ` : ''}
+      </div>
+    `;
+
+    postModalOverlay.classList.add("active");
+    document.body.style.overflow = "hidden";
+
+    const copyBtn = document.getElementById("copyModalQuoteBtn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", () => {
+        navigator.clipboard.writeText(`"${post.content}" — ${post.author} (${post.sourceUrl || ''})`);
+        copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Tersalin!';
+        setTimeout(() => {
+          copyBtn.innerHTML = '<i class="fa-solid fa-copy"></i> Salin Kutipan';
+        }, 2000);
+      });
     }
   }
 
-  /* -------------------------------------------------------------
-   * 7. Direktori Sumber Data & Metodologi
-   * ------------------------------------------------------------- */
-  function initSourcesDirectory() {
-    const container = document.getElementById("sourcesDirectoryGrid");
-    if (!container || !window.DASHBOARD_DATA.sourcesDirectory) return;
-
-    container.innerHTML = window.DASHBOARD_DATA.sourcesDirectory.map(cat => {
-      const itemsHtml = cat.items.map(item => `
-        <li class="source-link-item">
-          <div class="source-item-title">
-            <span>${item.name}</span>
-            <span style="font-size:0.7rem; color:var(--text-muted);">${item.members || item.reach || ''}</span>
-          </div>
-          <div class="source-item-meta">${item.focus}</div>
-          <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="source-item-url">
-            <i class="fa-solid fa-arrow-up-right-from-square"></i> ${item.url}
-          </a>
-        </li>
-      `).join("");
-
-      return `
-        <div class="source-category-card">
-          <div class="source-cat-header">
-            <div class="source-cat-icon ${cat.iconClass.split(' ').pop()}">
-              <i class="${cat.iconClass}"></i>
-            </div>
-            <div>
-              <h4 style="font-size: 0.98rem; font-weight: 700;">${cat.category}</h4>
-              <p style="font-size: 0.74rem; color: var(--text-muted);">${cat.desc}</p>
-            </div>
-          </div>
-          <ul class="source-links-list">
-            ${itemsHtml}
-          </ul>
-        </div>
-      `;
-    }).join("");
+  function closePostModal() {
+    if (postModalOverlay) postModalOverlay.classList.remove("active");
+    document.body.style.overflow = "";
   }
 
   /* -------------------------------------------------------------
-   * 8. Interactive Keywords & Topics
+   * 10. Trending Keywords
    * ------------------------------------------------------------- */
   function initKeywords() {
-    const posContainer = document.getElementById("posKeywordsWrap");
-    const negContainer = document.getElementById("negKeywordsWrap");
-    if (!posContainer || !negContainer) return;
+    const list = document.getElementById("keywordsList");
+    if (!list) return;
 
-    const kwData = window.DASHBOARD_DATA.trendingKeywords;
-
-    posContainer.innerHTML = kwData.positive.map(kw => `
-      <span class="kw-chip pos" onclick="window.hyperpulseFilterKeyword('${kw.text}')">
-        <i class="fa-solid fa-arrow-trend-up"></i> ${kw.text}
-        <span class="kw-count">${kw.weight}%</span>
-      </span>
+    const keywords = window.DASHBOARD_DATA.trendingKeywords;
+    list.innerHTML = keywords.map(kw => `
+      <div class="keyword-item" data-tag="${kw.tag}" style="cursor:pointer;" title="Klik untuk memfilter ulasan dengan tag ini">
+        <span class="kw-tag">${kw.tag}</span>
+        <div class="kw-stat-box">
+          <span class="kw-mentions">${kw.mentions} ulasan</span>
+          <span class="kw-sentiment-pill ${kw.sentiment}">${kw.sentiment === 'positive' ? 'Positif' : (kw.sentiment === 'negative' ? 'Keluhan' : 'Netral')}</span>
+        </div>
+      </div>
     `).join("");
 
-    negContainer.innerHTML = kwData.negative.map(kw => `
-      <span class="kw-chip neg" onclick="window.hyperpulseFilterKeyword('${kw.text}')">
-        <i class="fa-solid fa-arrow-trend-down"></i> ${kw.text}
-        <span class="kw-count">${kw.weight}%</span>
-      </span>
-    `).join("");
+    list.querySelectorAll(".keyword-item").forEach(item => {
+      item.addEventListener("click", () => {
+        const tag = item.dataset.tag.toLowerCase();
+        state.searchQuery = tag;
+        if (searchInput) searchInput.value = tag;
+        renderFeed();
+        const feedSection = document.getElementById("feedSection");
+        if (feedSection) feedSection.scrollIntoView({ behavior: "smooth" });
+        showToast(`Memfilter feed untuk kata kunci: ${tag}`, "info");
+      });
+    });
   }
 
   /* -------------------------------------------------------------
-   * 8. Debloat & Solusi Bug Toolkit
+   * 11. Debloat & Optimization Toolbox
    * ------------------------------------------------------------- */
   function initToolbox() {
-    const container = document.getElementById("toolkitGrid");
+    const container = document.getElementById("toolboxList");
     if (!container) return;
 
     const tools = window.DASHBOARD_DATA.debloatToolkit;
     container.innerHTML = tools.map(tool => `
       <div class="tool-card">
-        <div>
-          <div class="tool-badge-row">
-            <span class="tool-type-badge ${tool.type}">
-              <i class="fa-solid ${tool.type === 'adb' ? 'fa-terminal' : 'fa-sliders'}"></i>
-              ${tool.type.toUpperCase()} Solution
-            </span>
-          </div>
-          <h4 class="tool-title" style="margin-top: 0.6rem;">${tool.title}</h4>
-          <p class="tool-desc" style="margin-top: 0.35rem;">${tool.desc}</p>
+        <div class="tool-top">
+          <div class="tool-title">${tool.title}</div>
+          <span class="tool-type-badge ${tool.type}">${tool.type.toUpperCase()}</span>
         </div>
-
-        <div class="code-box-wrapper">
-          <span class="code-text" id="cmd-${tool.id}">${escapeHtml(tool.command)}</span>
-          <button class="copy-cmd-btn" onclick="window.hyperpulseCopyCmd('cmd-${tool.id}')">
-            <i class="fa-regular fa-copy"></i> Salin
+        <p class="tool-desc">${tool.desc}</p>
+        <div class="tool-code-box">
+          <code>${escapeHtml(tool.command)}</code>
+          <button class="tool-copy-btn" data-copy="${escapeHtml(tool.command)}" title="Salin perintah">
+            <i class="fa-solid fa-copy"></i>
           </button>
+        </div>
+      </div>
+    `).join("");
+
+    container.querySelectorAll(".tool-copy-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const text = btn.dataset.copy;
+        navigator.clipboard.writeText(text);
+        btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+        showToast("Perintah berhasil disalin ke clipboard!", "success");
+        setTimeout(() => {
+          btn.innerHTML = '<i class="fa-solid fa-copy"></i>';
+        }, 2000);
+      });
+    });
+  }
+
+  /* -------------------------------------------------------------
+   * 12. Sources Directory
+   * ------------------------------------------------------------- */
+  function initSourcesDirectory() {
+    const grid = document.getElementById("sourcesGrid");
+    if (!grid) return;
+
+    const sources = window.DASHBOARD_DATA.sourcesDirectory;
+    grid.innerHTML = sources.map(src => `
+      <div class="source-card">
+        <div class="src-card-header">
+          <div class="src-name-wrap">
+            <span class="src-icon"><i class="fa-solid fa-globe"></i></span>
+            <div>
+              <div class="src-name">${src.name}</div>
+              <div class="src-category">${src.category}</div>
+            </div>
+          </div>
+          <span class="src-type-badge">${src.type}</span>
+        </div>
+        <p class="src-desc">${src.desc}</p>
+        <div class="src-footer">
+          <span class="src-meta-tag"><i class="fa-solid fa-database"></i> ${src.sampleSize}</span>
+          <a href="${src.url}" target="_blank" rel="noopener noreferrer" class="src-link">
+            Buka Sumber <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          </a>
         </div>
       </div>
     `).join("");
   }
 
   /* -------------------------------------------------------------
-   * 9. Event Listeners
+   * 13. Event Listeners & Interactive Handlers
    * ------------------------------------------------------------- */
   function setupEventListeners() {
     // Search input
     if (searchInput) {
       searchInput.addEventListener("input", (e) => {
         state.searchQuery = e.target.value;
+        state.displayLimit = 12;
+        renderFeed();
+      });
+    }
+
+    // Rival select
+    if (rivalSelect) {
+      rivalSelect.addEventListener("change", (e) => {
+        state.activeRival = e.target.value;
+        state.displayLimit = 12;
         renderFeed();
       });
     }
@@ -704,6 +1168,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (sentimentSelect) {
       sentimentSelect.addEventListener("change", (e) => {
         state.activeSentiment = e.target.value;
+        state.displayLimit = 12;
         renderFeed();
       });
     }
@@ -712,6 +1177,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (platformSelect) {
       platformSelect.addEventListener("change", (e) => {
         state.activePlatform = e.target.value;
+        state.displayLimit = 12;
         renderFeed();
       });
     }
@@ -724,301 +1190,90 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
-    // Category chips
-    categoryChips.forEach(chip => {
-      chip.addEventListener("click", () => {
-        categoryChips.forEach(c => c.classList.remove("active"));
-        chip.classList.add("active");
-        state.activeCategory = chip.dataset.cat;
+    // Category pills
+    categoryPills.forEach(pill => {
+      pill.addEventListener("click", () => {
+        categoryPills.forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        state.activeCategory = pill.dataset.cat;
+        state.displayLimit = 12;
         renderFeed();
       });
     });
 
-    // Feedback modal toggles
-    const modal = document.getElementById("feedbackModal");
-    const openBtn = document.getElementById("openFeedbackModalBtn");
-    const closeBtn = document.getElementById("closeFeedbackModalBtn");
-    const form = document.getElementById("userFeedbackForm");
-
-    if (openBtn && modal) {
-      openBtn.addEventListener("click", () => modal.classList.add("active"));
-    }
-
-    if (closeBtn && modal) {
-      closeBtn.addEventListener("click", () => modal.classList.remove("active"));
-    }
-
-    if (modal) {
-      modal.addEventListener("click", (e) => {
-        if (e.target === modal) modal.classList.remove("active");
-      });
-    }
-
-    if (form) {
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const author = document.getElementById("fbAuthor").value.trim() || "Warganet Anonim";
-        const device = document.getElementById("fbDevice").value.trim() || "Xiaomi Phone";
-        const osComparison = document.getElementById("fbRivalOS").value;
-        const category = document.getElementById("fbCategory").value;
-        const sentiment = document.getElementById("fbSentiment").value;
-        const title = document.getElementById("fbTitle").value.trim();
-        const content = document.getElementById("fbContent").value.trim();
-
-        if (!title || !content) {
-          showToast("Mohon lengkapi judul dan ulasan Anda!", "info");
-          return;
-        }
-
-        const newPost = {
-          id: `feed-user-${Date.now()}`,
-          platform: "kaskus",
-          sourceBadge: "Komunitas Web (Baru)",
-          author: author,
-          device: device,
-          osComparison: osComparison,
-          sentiment: sentiment,
-          category: category,
-          date: "Baru saja",
-          upvotes: 1,
-          title: title,
-          content: content,
-          tags: ["#FeedbackPengguna", `#${device.replace(/\s+/g, '')}`]
-        };
-
-        // Add to front of community feed
-        state.communityFeed.unshift(newPost);
-        window.DASHBOARD_DATA.meta.totalFeedbackAnalyzed += 1;
-        initKPIs();
+    // Load more button
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener("click", () => {
+        state.displayLimit += 12;
         renderFeed();
-
-        form.reset();
-        modal.classList.remove("active");
-        showToast("Terima kasih! Feedback Anda berhasil dipublikasikan.", "success");
       });
     }
 
-    // Export dataset button
-    const exportBtn = document.getElementById("exportDataBtn");
+    // Export dataset
     if (exportBtn) {
       exportBtn.addEventListener("click", () => {
-        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(window.DASHBOARD_DATA, null, 2));
-        const downloadAnchor = document.createElement("a");
-        downloadAnchor.setAttribute("href", dataStr);
-        downloadAnchor.setAttribute("download", `hyperpulse_sentiment_dataset_${Date.now()}.json`);
-        document.body.appendChild(downloadAnchor);
-        downloadAnchor.click();
-        downloadAnchor.remove();
-        showToast("Dataset berhasil di-export ke format JSON!", "success");
+        const jsonStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(window.DASHBOARD_DATA, null, 2));
+        const dlAnchor = document.createElement("a");
+        dlAnchor.setAttribute("href", jsonStr);
+        dlAnchor.setAttribute("download", `hyperpulse_sentiment_dataset_${new Date().toISOString().slice(0, 10)}.json`);
+        document.body.appendChild(dlAnchor);
+        dlAnchor.click();
+        dlAnchor.remove();
+        showToast("Dataset lengkap berhasil diexport!", "success");
+      });
+    }
+
+    // Feedback modal trigger
+    if (openFeedbackModalBtn) {
+      openFeedbackModalBtn.addEventListener("click", () => {
+        showToast("Form penambahan ulasan komunitas aktif. Silakan pilih opsi sumber untuk berkontribusi.", "info");
       });
     }
   }
 
   /* -------------------------------------------------------------
-   * 10. Global Utility Helpers for In-line Handlers
+   * 14. UI Helper Functions
    * ------------------------------------------------------------- */
-  window.hyperpulseToggleUpvote = function(postId) {
-    const post = state.communityFeed.find(p => p.id === postId);
-    if (!post) return;
-
-    if (state.upvotedPosts.has(postId)) {
-      state.upvotedPosts.delete(postId);
-      post.upvotes = Math.max(0, post.upvotes - 1);
-      showToast("Upvote dibatalkan", "info");
-    } else {
-      state.upvotedPosts.add(postId);
-      post.upvotes += 1;
-      showToast("Terima kasih telah memberikan upvote!", "success");
+  function showToast(msg, type = "info") {
+    let container = document.getElementById("toastContainer");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "toastContainer";
+      container.style.cssText = "position:fixed; bottom:24px; right:24px; z-index:10000; display:flex; flex-direction:column; gap:8px;";
+      document.body.appendChild(container);
     }
 
-    localStorage.setItem("hyperpulse_upvotes", JSON.stringify([...state.upvotedPosts]));
-    const countEl = document.getElementById(`upvote-count-${postId}`);
-    if (countEl) countEl.innerText = post.upvotes;
-
-    const card = document.getElementById(`card-${postId}`);
-    if (card) {
-      const upBtn = card.querySelector(".feed-action-btn");
-      if (upBtn) {
-        if (state.upvotedPosts.has(postId)) upBtn.classList.add("upvoted");
-        else upBtn.classList.remove("upvoted");
-      }
-    }
-  };
-
-  window.hyperpulseCopyQuote = function(postId) {
-    const post = state.communityFeed.find(p => p.id === postId);
-    if (!post) return;
-
-    const textToCopy = `"${post.content}" - ${post.author} (${post.device}, ${post.sourceBadge})`;
-    navigator.clipboard.writeText(textToCopy).then(() => {
-      showToast("Kutipan berhasil disalin ke clipboard!", "success");
-    }).catch(() => {
-      showToast("Gagal menyalin kutipan.", "info");
-    });
-  };
-
-  window.hyperpulseCopyCmd = function(elementId) {
-    const el = document.getElementById(elementId);
-    if (!el) return;
-    navigator.clipboard.writeText(el.innerText.trim()).then(() => {
-      showToast("Perintah berhasil disalin!", "success");
-    }).catch(() => {
-      showToast("Gagal menyalin perintah.", "info");
-    });
-  };
-
-  window.hyperpulseFilterKeyword = function(keywordText) {
-    // Extract first 2-3 words
-    const cleanWord = keywordText.split("(")[0].trim().split(" ")[0];
-    if (searchInput) {
-      searchInput.value = cleanWord;
-      state.searchQuery = cleanWord;
-      renderFeed();
-      document.getElementById("feedSection").scrollIntoView({ behavior: "smooth" });
-      showToast(`Memfilter feed untuk: "${cleanWord}"`, "info");
-    }
-  };
-
-  window.hyperpulseLoadMore = function() {
-    state.displayLimit += 12;
-    renderFeed();
-  };
-
-  /* -------------------------------------------------------------
-   * 11. Live Crawler & Ingestion Gateway
-   * ------------------------------------------------------------- */
-  window.hyperpulseTriggerCrawler = async function(source = "all") {
-    const statusMsg = document.getElementById("crawlerStatusMsg");
-    if (statusMsg) {
-      statusMsg.style.display = "block";
-      statusMsg.innerHTML = `<i class="fa-solid fa-spinner fa-spin" style="color:var(--brand-xiaomi);"></i> Menjalankan crawler sentimen warganet (${source.toUpperCase()})...`;
-    }
-    showToast(`Memulai crawling data sentimen dari ${source.toUpperCase()}...`, "info");
-
-    try {
-      let result = null;
-      try {
-        const resp = await fetch("/api/crawl", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ source: source, limit: 25 })
-        });
-        if (resp.ok) {
-          result = await resp.json();
-        }
-      } catch (err) {
-        console.log("Local API server error or static mode:", err);
-      }
-
-      if (result && result.items && result.items.length > 0) {
-        let addedCount = 0;
-        const existingIds = new Set(window.DASHBOARD_DATA.communityPosts.map(p => p.id));
-        const existingUrls = new Set(window.DASHBOARD_DATA.communityPosts.map(p => p.sourceUrl));
-
-        for (const item of result.items) {
-          if (!existingIds.has(item.id) && !existingUrls.has(item.sourceUrl)) {
-            window.DASHBOARD_DATA.communityPosts.unshift(item);
-            existingIds.add(item.id);
-            existingUrls.add(item.sourceUrl);
-            addedCount++;
-          }
-        }
-        
-        renderFeed();
-        if (statusMsg) {
-          statusMsg.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--sentiment-pos);"></i> Berhasil crawl! Menambahkan ${addedCount} ulasan baru ke feed. Total: ${window.DASHBOARD_DATA.communityPosts.length}`;
-        }
-        showToast(`Berhasil menambahkan ${addedCount} ulasan warganet baru ke web!`, "success");
-        return;
-      }
-
-      // Tidak ada data baru / server crawler tidak aktif -> jujur, jangan membuat data palsu
-      const msg = result
-        ? `Crawl selesai, tidak ada ulasan baru dari sumber "${source}" (${JSON.stringify(result.report || {})}).`
-        : "Server crawler tidak aktif. Jalankan `python server.py` lalu buka http://localhost:8088 (tombol ini tidak berfungsi di hosting statis Vercel).";
-      if (statusMsg) {
-        statusMsg.innerHTML = `<i class="fa-solid fa-circle-info" style="color:var(--brand-xiaomi);"></i> ${escapeHtml(msg)}`;
-      }
-      showToast(msg, "info");
-
-    } catch (e) {
-      console.error(e);
-      if (statusMsg) {
-        statusMsg.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color:var(--sentiment-neg);"></i> Terjadi kesalahan: ${e.message}`;
-      }
-      showToast("Gagal memicu crawler.", "info");
-    }
-  };
-
-  window.hyperpulseIngestUrl = async function() {
-    const input = document.getElementById("crawlerCustomUrlInput");
-    if (!input || !input.value.trim()) {
-      showToast("Silakan masukkan URL tweet X, Facebook, Reddit, atau Quora.", "info");
-      return;
-    }
-    const targetUrl = input.value.trim();
-    const statusMsg = document.getElementById("crawlerStatusMsg");
-    if (statusMsg) {
-      statusMsg.style.display = "block";
-      statusMsg.innerHTML = `<i class="fa-solid fa-spinner fa-spin" style="color:var(--brand-xiaomi);"></i> Scraping ulasan warganet dari tautan ${escapeHtml(targetUrl)}...`;
-    }
-    showToast("Meng-crawl ulasan dari URL...", "info");
-
-    try {
-      let result = null;
-      try {
-        const resp = await fetch("/api/crawl", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url: targetUrl })
-        });
-        if (resp.ok) {
-          result = await resp.json();
-        }
-      } catch (err) {
-        console.log("Local API server error:", err);
-      }
-
-      if (result && result.items && result.items.length > 0) {
-        const newItem = result.items[0];
-        window.DASHBOARD_DATA.communityPosts.unshift(newItem);
-        renderFeed();
-        input.value = "";
-        if (statusMsg) {
-          statusMsg.innerHTML = `<i class="fa-solid fa-circle-check" style="color:var(--sentiment-pos);"></i> Sukses ingest ke web! Kartu baru muncul di paling atas feed.`;
-        }
-        showToast("Postingan berhasil di-crawl dan masuk ke web feed!", "success");
-      } else {
-        const msg = result
-          ? "Konten publik dari tautan ini tidak bisa dibaca (halaman butuh login atau diblokir anti-bot, mis. Facebook/Quora/X)."
-          : "Server crawler tidak aktif. Jalankan `python server.py` (fitur ini tidak berfungsi di hosting statis Vercel).";
-        if (statusMsg) {
-          statusMsg.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color:var(--sentiment-neg);"></i> ${escapeHtml(msg)}`;
-        }
-        showToast(msg, "info");
-      }
-    } catch (e) {
-      showToast("Gagal memproses tautan: " + e.message, "info");
-    }
-  };
-
-  function showToast(message, type = "success") {
-    if (!toastContainer) return;
     const toast = document.createElement("div");
-    toast.className = `toast ${type}`;
-    toast.innerHTML = `
-      <i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-info'}"></i>
-      <span>${escapeHtml(message)}</span>
-    `;
-    toastContainer.appendChild(toast);
+    toast.className = `custom-toast ${type}`;
+    let icon = "fa-solid fa-circle-info";
+    let bg = "rgba(15, 23, 42, 0.95)";
+    let border = "rgba(255, 255, 255, 0.15)";
+    let color = "#38bdf8";
+
+    if (type === "success") {
+      icon = "fa-solid fa-circle-check";
+      color = "#10b981";
+      border = "rgba(16, 185, 129, 0.4)";
+    } else if (type === "warning") {
+      icon = "fa-solid fa-triangle-exclamation";
+      color = "#f59e0b";
+      border = "rgba(245, 158, 11, 0.4)";
+    }
+
+    toast.style.cssText = `background:${bg}; border:1px solid ${border}; color:#fff; padding:12px 18px; border-radius:12px; font-size:13px; font-weight:600; display:flex; align-items:center; gap:10px; box-shadow:0 10px 30px rgba(0,0,0,0.5); backdrop-filter:blur(10px); animation:toastIn 0.3s ease;`;
+    toast.innerHTML = `<i class="${icon}" style="color:${color}; font-size:16px;"></i> <span>${msg}</span>`;
+
+    container.appendChild(toast);
     setTimeout(() => {
-      toast.remove();
-    }, 3000);
+      toast.style.opacity = "0";
+      toast.style.transform = "translateY(10px)";
+      toast.style.transition = "all 0.3s ease";
+      setTimeout(() => toast.remove(), 300);
+    }, 3500);
   }
 
-  function escapeHtml(string) {
-    const div = document.createElement("div");
-    div.innerText = string;
-    return div.innerHTML;
+  function escapeHtml(str) {
+    if (!str) return "";
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
   }
 });

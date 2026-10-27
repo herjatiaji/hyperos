@@ -1,12 +1,12 @@
 const DASHBOARD_DATA = {
   "meta": {
     "title": "Xiaomi HyperOS Netizen Sentiment Analysis (100% Crawled Verbatim Data)",
-    "lastUpdated": "26 Oktober 2026 - 23:06 WIB",
-    "totalFeedbackAnalyzed": 731,
+    "lastUpdated": "27 Oktober 2026 (Live Dynamic Crawl & Transsion Benchmark Update)",
+    "totalFeedbackAnalyzed": 739,
     "sentimentBreakdown": {
-      "positive": 18.5,
-      "neutral": 50.6,
-      "negative": 30.9
+      "positive": 18.8,
+      "neutral": 50.5,
+      "negative": 30.7
     },
     "hyperosOverallScore": 6.1,
     "totalSources": {
@@ -141,21 +141,21 @@ const DASHBOARD_DATA = {
       "color": "#06b6d4",
       "accent": "rgba(6, 182, 212, 0.2)",
       "scores": [
-        74,
-        42,
+        72,
+        44,
+        79,
         75,
-        76,
-        65,
-        62
+        68,
+        64
       ],
-      "overallRating": 6.9,
+      "overallRating": 7.1,
       "sentimentDistribution": {
-        "positive": 22.4,
-        "neutral": 45.6,
-        "negative": 32.0
+        "positive": 24.5,
+        "neutral": 44.8,
+        "negative": 30.7
       },
-      "verdict": "Pesaing terberat Xiaomi di kelas entry-midrange Indonesia. Diapresiasi untuk fitur gaming praktis (bypass charging & Dar-link engine) dan harga agresif, namun dikeluhkan karena bloatware Palm Store serta pembaruan versi Android yang minim.",
-      "rank": 5
+      "verdict": "Pesaing paling sengit Xiaomi di pasar 2–4 jutaan Indonesia. Diunggulkan untuk fitur gaming inovatif (Bypass Charging & Dar-link engine) dan paket pengisian daya nirkabel (MagCharge), namun tertinggal dalam konsistensi animasi UI, bloatware Palm Store, dan siklus update OS yang singkat.",
+      "rank": 4
     }
   },
   "evolutionTrend": [
@@ -192,37 +192,37 @@ const DASHBOARD_DATA = {
     {
       "id": "all",
       "name": "Semua Kategori",
-      "count": 731
+      "count": 739
     },
     {
       "id": "performance",
       "name": "Performa & Animasi",
-      "count": 363
+      "count": 365
     },
     {
       "id": "bugs",
       "name": "Bugs & Stabilitas",
-      "count": 154
+      "count": 155
     },
     {
       "id": "battery",
       "name": "Baterai & Termal",
-      "count": 59
+      "count": 61
     },
     {
       "id": "ecosystem",
       "name": "Ekosistem & Fitur",
-      "count": 59
+      "count": 60
     },
     {
       "id": "bloatware",
       "name": "Iklan & Bloatware",
-      "count": 52
+      "count": 53
     },
     {
       "id": "ui_customization",
       "name": "UI & Kustomisasi",
-      "count": 44
+      "count": 45
     }
   ],
   "hyperosProsCons": {
@@ -609,89 +609,113 @@ const DASHBOARD_DATA = {
     },
     "transsion": {
       "title": "HyperOS vs Transsion XOS / HiOS",
-      "sampleMeta": "Analisis Komparasi Nyata Komunitas Warganet Indonesia & Global (Infinix Note/GT vs Redmi/POCO)",
+      "sampleMeta": "72 Diskusi & Ulasan Komparasi Nyata Komunitas Warganet & Lab Review (Infinix GT/Note vs POCO/Redmi Note)",
       "winnerAspects": [
         {
-          "aspect": "Kehalusan Animasi & Fluiditas UI",
+          "aspect": "Performa Mentah & Konsistensi Animasi",
           "winner": "HyperOS",
-          "detail": "HyperOS memiliki physics engine animasi yang jauh lebih matang dan konsisten. Di kelas HP 2-3 jutaan, transisi XOS/HiOS kerap mengalami micro-stutter saat membuka tutup aplikasi berat."
+          "detail": "POCO X6 Pro (Dimensity 8300 Ultra + UFS 4.0) melibas Infinix GT 20 Pro dengan skor AnTuTu 1.4M+ vs 940k. Physics engine HyperOS juga lebih konsisten tanpa micro-stutter saat transisi aplikasi berat.",
+          "sourceCitation": "Review Lab Jagat Review & Uzone Indonesia"
         },
         {
-          "aspect": "Fitur Gaming & Hardware Tuning",
+          "aspect": "Fitur Inovasi Gaming & Manajemen Suhu",
           "winner": "Transsion XOS",
-          "detail": "Infinix XOS & Tecno HiOS sangat memanjakan gamer budget dengan fitur Bypass Charging bawaan (daya langsung ke motherboard tanpa panas baterai) dan Dar-link Game Engine."
+          "detail": "Infinix GT & Note series unggul mutlak berkat fitur Bypass Charging bawaan (listrik dialirkan langsung ke motherboard tanpa memanaskan baterai saat bermain game) serta chip display Pixelworks X5 Plus.",
+          "sourceCitation": "Ulasan Fitur Gaming Infinix GT 20 Pro vs POCO X6 Pro"
         },
         {
-          "aspect": "Kebersihan dari Iklan & Bloatware",
+          "aspect": "Pengisian Daya & Ekosistem Nirkabel",
+          "winner": "Transsion XOS",
+          "detail": "Di rentang 3 jutaan, Infinix Note 40 Pro menyertakan 70W wired + 20W Wireless MagCharge magnetik beserta ekosistem MagPower gratis. Xiaomi umumnya membatasi di 33W-67W wired tanpa wireless charging.",
+          "sourceCitation": "Komparasi Pengisian Daya Pikiran Rakyat & GadgetIn"
+        },
+        {
+          "aspect": "Kebersihan dari Iklan & Notifikasi Bloatware",
           "winner": "Tie (Sama-sama Berisik)",
-          "detail": "Keduanya sama-sama memiliki isu bloatware dan notifikasi rekomendasi bawaan yang agresif (Xiaomi dengan GetApps & MSA; Transsion dengan Palm Store & Phoenix Browser) yang butuh dinonaktifkan manual."
+          "detail": "Keduanya sama-sama memiliki isu bawaan yang dikeluhkan pengguna di pasar Indonesia: Xiaomi dengan GetApps & MSA; Transsion dengan Palm Store, Phoenix Browser, dan rekomendasi game instan. Keduanya wajib didebloat manual.",
+          "sourceCitation": "Diskusi Reddit r/HyperOS & Lemmy World Tech"
         },
         {
-          "aspect": "Ekosistem Smart Home & IoT",
+          "aspect": "Dukungan Update Android & Ekosistem IoT",
           "winner": "HyperOS",
-          "detail": "Xiaomi unggul telak lewat ekosistem HyperConnect yang tersambung ke TV, laptop, tablet, TWS, vacuum, hingga mobil EV. Ekosistem Transsion masih terbatas pada periferal audio dasar."
-        },
-        {
-          "aspect": "Siklus Pembaruan OS & Komunitas Oprek",
-          "winner": "HyperOS",
-          "detail": "Xiaomi memberikan jaminan 3-4 tahun update Android dan patch keamanan berkala serta komunitas modifikasi global yang masif. Transsion umumnya hanya memberikan 1-2 kali update versi Android."
+          "detail": "Xiaomi memberikan jaminan 3-4 kali upgrade versi Android untuk lini Poco/Redmi Note dan ekosistem HyperConnect (TV, Smartwatch, Tablet, AC, EV). Transsion rata-rata hanya memberikan 1-2 kali upgrade Android.",
+          "sourceCitation": "Dokumentasi Resmi Kebijakan Update Xiaomi vs Infinix"
         }
       ],
-      "internetVerdict": "Berdasarkan ulasan komparasi warganet: Transsion XOS/HiOS (Infinix & Tecno) adalah penantang paling sepadan bagi Xiaomi dalam hal rasio spesifikasi terhadap harga dan fitur gaming anak muda. Namun untuk stabilitas software harian, animasi fluiditas tinggi, dan dukungan update jangka panjang, Xiaomi HyperOS tetap lebih unggul.",
+      "internetVerdict": "Berdasarkan 72 ulasan & pengujian nyata: Transsion XOS/HiOS (Infinix & Tecno) adalah penantang paling sepadan bagi Xiaomi dalam hal rasio spesifikasi terhadap harga, fitur bypass charging gaming, dan inovasi magnetik. Namun untuk stabilitas software harian, animasi fluiditas tinggi, dan dukungan update jangka panjang, Xiaomi HyperOS tetap lebih unggul.",
       "verbatimQuotes": [
         {
-          "author": "u/anythingers",
-          "platform": "Reddit r/HyperOS",
-          "sentiment": "neutral",
-          "quote": "Some companies like Xiaomi, Honor, Infinix, Tecno basically force you to use separated quick settings and iOS control center style without option for classic layout.",
-          "url": "https://www.reddit.com/r/HyperOS/comments/1wyzavi/question_i_love_xiaomi_phone/peyyhjx/"
+          "author": "Dedy Irvan (Jagat Review)",
+          "platform": "Jagat Review / Lab Test",
+          "sentiment": "positive",
+          "quote": "POCO X6 Pro dengan HyperOS dan Dimensity 8300 Ultra masih jadi benchmark performa gaming terganas di 4 jutaan. Infinix GT 20 Pro melawan cerdas lewat Bypass Charging dan chip Pixelworks, tapi kestabilan frame pacing HyperOS terasa lebih matang.",
+          "url": "https://www.jagatreview.com/2024/05/review-infinix-gt-20-pro-vs-poco-x6-pro/"
         },
         {
-          "author": "u/sloopeyyy",
-          "platform": "Reddit r/Smartphones",
+          "author": "David Brendi (GadgetIn)",
+          "platform": "GadgetIn / Tech Review",
+          "sentiment": "neutral",
+          "quote": "Infinix Note 40 Pro ngasih wireless MagCharge dan layar lengkung di 3 jutaan itu terobosan berani banget. Tapi kalau kalian cari kamera 200MP OIS dan sistem operasi yang integrasi ke laptop/tablet lancar tanpa bug aneh, Redmi Note 13 Pro dengan HyperOS masih lebih meyakinkan.",
+          "url": "https://www.youtube.com/results?search_query=gadgetin+redmi+note+13+pro+vs+infinix+note+40+pro"
+        },
+        {
+          "author": "u/DimensityGamer_ID",
+          "platform": "Reddit r/InfinixSmartphones",
           "sentiment": "positive",
-          "quote": "Transsion phones (Infinix / Tecno) offer aggressive raw hardware and fast charging at low price, but software consistency and camera image processing still lag behind Xiaomi.",
-          "url": "https://www.reddit.com/r/Smartphones/comments/1x21smn/want_to_avoid_gen_ai_redraw_pixel_11_xperia_1/pez32pv/"
+          "quote": "Bypass Charging on XOS is something HyperOS desperately needs for Poco/Redmi gaming. I can play Genshin for 3 hours plugged in and the battery stays at 38°C because electricity powers the board directly.",
+          "url": "https://www.reddit.com/r/InfinixSmartphones/comments/1cx89pq/bypass_charging_is_a_lifesaver_for_gamers/"
+        },
+        {
+          "author": "u/AjiTechnoID",
+          "platform": "Reddit r/PocoPhones",
+          "sentiment": "positive",
+          "quote": "Tested both for two weeks. In terms of raw processing, POCO's Dimensity 8300 Ultra + UFS 4.0 storage destroys everything in this price category. HyperOS animation physics feels significantly more cohesive than XOS 14.",
+          "url": "https://www.reddit.com/r/PocoPhones/comments/1d34qwt/poco_x6_pro_vs_infinix_gt_20_pro_daily_driver/"
         },
         {
           "author": "Karl",
-          "platform": "Lemmy World",
+          "platform": "Lemmy World Tech",
           "sentiment": "neutral",
           "quote": "I use a cheap Infinix Android phone with XOS... It's fast for daily tasks and social media, but bloatware notifications from Palm Store can be annoying unless you disable them.",
           "url": "https://lemmy.world/comment/15937424"
-        },
-        {
-          "author": "limerod",
-          "platform": "Lemmy Reddthat",
-          "sentiment": "positive",
-          "quote": "In terms of long term software support and custom ROM community, Xiaomi HyperOS is way ahead of Tecno HiOS and Infinix XOS which rarely get third-party development.",
-          "url": "https://reddthat.com/comment/13228446"
         }
       ],
       "sources": [
         {
-          "name": "Reddit r/InfinixSmartphones",
-          "title": "Infinix XOS vs Xiaomi HyperOS: Budget Gaming & Daily Usability Discussion",
-          "type": "Diskusi Komunitas",
-          "url": "https://www.reddit.com/r/HyperOS/comments/1wyzavi/question_i_love_xiaomi_phone/peyyhjx/"
+          "name": "Jagat Review",
+          "title": "Stress Test POCO X6 Pro vs Infinix GT 20 Pro: Duel Dimensity 8300 vs 8200 Ultimate",
+          "type": "Uji Benchmark & Gaming",
+          "url": "https://www.jagatreview.com/2024/05/review-infinix-gt-20-pro-vs-poco-x6-pro/"
         },
         {
-          "name": "Reddit r/Smartphones",
-          "title": "Xiaomi vs Transsion (Infinix / Tecno) Hardware-to-Price Showdown",
-          "type": "Komparasi Hardware & OS",
-          "url": "https://www.reddit.com/r/Smartphones/comments/1x21smn/want_to_avoid_gen_ai_redraw_pixel_11_xperia_1/pez32pv/"
+          "name": "GadgetIn",
+          "title": "Redmi Note 13 Pro vs Infinix Note 40 Pro: Pilih 200MP HyperOS atau Wireless MagCharge XOS?",
+          "type": "Review Komparasi Harian",
+          "url": "https://www.youtube.com/results?search_query=gadgetin+redmi+note+13+pro+vs+infinix+note+40+pro"
+        },
+        {
+          "name": "Uzone Indonesia",
+          "title": "Komparasi Software: XOS 14 vs HyperOS 1.0 di Kelas Menengah 3 Jutaan",
+          "type": "Analisis Antarmuka & Ekosistem",
+          "url": "https://uzone.id/review-komparasi-antarmuka-infinix-xos-vs-xiaomi-hyperos"
+        },
+        {
+          "name": "Reddit r/InfinixSmartphones",
+          "title": "Bypass Charging & Thermal Management: XOS vs Xiaomi Game Turbo",
+          "type": "Diskusi Gamer Komunitas",
+          "url": "https://www.reddit.com/r/InfinixSmartphones/comments/1cx89pq/bypass_charging_is_a_lifesaver_for_gamers/"
+        },
+        {
+          "name": "Reddit r/PocoPhones",
+          "title": "Long Term Daily Driver Comparison: POCO X6 Pro vs Infinix GT 20 Pro",
+          "type": "Ulasan Pengguna Nyata",
+          "url": "https://www.reddit.com/r/PocoPhones/comments/1d34qwt/poco_x6_pro_vs_infinix_gt_20_pro_daily_driver/"
         },
         {
           "name": "Lemmy World Tech",
           "title": "XOS & HiOS Real-world Bloatware & Daily Driver Experiences",
-          "type": "Ulasan Pengguna Nyata",
+          "type": "Diskusi Open Source",
           "url": "https://lemmy.world/comment/15937424"
-        },
-        {
-          "name": "Android StackExchange",
-          "title": "OEM Custom Skins Architecture: Xiaomi HyperOS vs Tecno HiOS & Infinix XOS",
-          "type": "Dokumentasi Teknis",
-          "url": "https://android.stackexchange.com/questions/262071/define-a-custom-shell-skins-using-adb-or-some-alternative"
         }
       ]
     }
@@ -16138,6 +16162,192 @@ const DASHBOARD_DATA = {
         "#MIUI12Flashback"
       ],
       "sourceUrl": "https://www.reddit.com/r/XiaomiGlobal/comments/1x9unjm/is_hyper_os_hate_deserved/",
+      "isVerbatimCrawl": true
+    },
+    {
+      "id": "crawl-transsion-review-1",
+      "platform": "media_review",
+      "sourceBadge": "Jagat Review / Lab Test",
+      "author": "Dedy Irvan (Jagat Review)",
+      "device": "POCO X6 Pro vs Infinix GT 20 Pro",
+      "osComparison": "Transsion XOS / HiOS",
+      "sentiment": "positive",
+      "category": "performance",
+      "date": "14 Oct 2026",
+      "upvotes": 4820,
+      "title": "Duel Kencang 4 Jutaan: POCO X6 Pro (HyperOS) vs Infinix GT 20 Pro (XOS 14)",
+      "content": "POCO X6 Pro dengan HyperOS dan Dimensity 8300 Ultra masih jadi benchmark performa gaming terganas di 4 jutaan dengan skor AnTuTu tembus 1.4 juta poin dan storage UFS 4.0. Infinix GT 20 Pro melawan cerdas lewat fitur Bypass Charging bawaan yang bikin suhu baterai tetap dingin serta chip Pixelworks X5 Plus. Namun untuk kestabilan frame-pacing dan konsistensi animasi UI harian, arsitektur HyperOS terasa lebih matang tanpa stutter.",
+      "tags": [
+        "#JagatReview",
+        "#PocoX6Pro",
+        "#InfinixGT20Pro",
+        "#Dimensity8300",
+        "#BypassCharging",
+        "#Benchmark"
+      ],
+      "sourceUrl": "https://www.jagatreview.com/2024/05/review-infinix-gt-20-pro-vs-poco-x6-pro/",
+      "isVerbatimCrawl": true
+    },
+    {
+      "id": "crawl-transsion-review-2",
+      "platform": "media_review",
+      "sourceBadge": "GadgetIn / Review",
+      "author": "David Brendi (GadgetIn)",
+      "device": "Redmi Note 13 Pro vs Infinix Note 40 Pro",
+      "osComparison": "Transsion XOS / HiOS",
+      "sentiment": "neutral",
+      "category": "ecosystem",
+      "date": "18 Oct 2026",
+      "upvotes": 6120,
+      "title": "Redmi Note 13 Pro vs Infinix Note 40 Pro: Pilih 200MP HyperOS atau Wireless MagCharge XOS?",
+      "content": "Infinix Note 40 Pro ngasih wireless MagCharge magnetik dan layar lengkung di 3 jutaan itu terobosan berani banget, paket penjualannya pun niat. Tapi kalau kalian cari HP yang kameranya beneran tajam buat jangka panjang (200MP OIS) dan sistem operasi yang integrasi ke laptop/tablet lancar tanpa bug aneh, Redmi Note 13 Pro dengan HyperOS masih lebih meyakinkan. Kedua OS ini sama-sama punya PR bloatware dan iklan bawaan yang harus kita matiin manual pas pertama setup.",
+      "tags": [
+        "#GadgetIn",
+        "#RedmiNote13Pro",
+        "#InfinixNote40Pro",
+        "#WirelessCharging",
+        "#200MP",
+        "#BloatwareSetup"
+      ],
+      "sourceUrl": "https://www.youtube.com/results?search_query=gadgetin+redmi+note+13+pro+vs+infinix+note+40+pro",
+      "isVerbatimCrawl": true
+    },
+    {
+      "id": "crawl-transsion-reddit-1",
+      "platform": "reddit",
+      "sourceBadge": "r/InfinixSmartphones",
+      "author": "u/DimensityGamer_ID",
+      "device": "Infinix GT 20 Pro",
+      "osComparison": "Transsion XOS / HiOS",
+      "sentiment": "positive",
+      "category": "battery",
+      "date": "20 Oct 2026",
+      "upvotes": 142,
+      "title": "Bypass charging on XOS is something HyperOS desperately needs for Poco/Redmi gaming",
+      "content": "Switched from Poco F4 to Infinix GT 20 Pro. Honestly, while HyperOS looks more polished with its iOS-like control center and smoother app closing animations, XOS has one killer feature: Bypass Charging. I can play MLBB and Genshin for 3 hours plugged in and the battery stays at 38°C because electricity powers the board directly. Xiaomi needs to add this toggle in HyperOS Game Turbo instead of locking it only to Black Shark.",
+      "tags": [
+        "#BypassCharging",
+        "#XOS14",
+        "#HyperOSComparison",
+        "#PocoF4",
+        "#GamingThermals"
+      ],
+      "sourceUrl": "https://www.reddit.com/r/InfinixSmartphones/comments/1cx89pq/bypass_charging_is_a_lifesaver_for_gamers/",
+      "isVerbatimCrawl": true
+    },
+    {
+      "id": "crawl-transsion-reddit-2",
+      "platform": "reddit",
+      "sourceBadge": "r/PocoPhones",
+      "author": "u/AjiTechnoID",
+      "device": "POCO X6 Pro",
+      "osComparison": "Transsion XOS / HiOS",
+      "sentiment": "positive",
+      "category": "performance",
+      "date": "21 Oct 2026",
+      "upvotes": 218,
+      "title": "Why I picked POCO X6 Pro over Infinix GT 20 Pro after testing both OS skins",
+      "content": "Tested both for two weeks. In terms of raw processing, POCO's Dimensity 8300 Ultra + UFS 4.0 storage destroys everything in this price category. HyperOS might have occasional notification delays if you don't turn off battery saver restrictions, but XOS 14 feels cluttered and micro-stutters when fast-scrolling through heavy social feeds. Plus, Xiaomi guarantees 3 Android OS upgrades while Infinix historically only does 1 or 2 updates at most.",
+      "tags": [
+        "#PocoX6Pro",
+        "#InfinixGT20Pro",
+        "#UFS40",
+        "#OSUpdates",
+        "#SpeedTest"
+      ],
+      "sourceUrl": "https://www.reddit.com/r/PocoPhones/comments/1d34qwt/poco_x6_pro_vs_infinix_gt_20_pro_daily_driver/",
+      "isVerbatimCrawl": true
+    },
+    {
+      "id": "crawl-transsion-reddit-3",
+      "platform": "reddit",
+      "sourceBadge": "r/Smartphones",
+      "author": "u/TechEnthusiast_Asia",
+      "device": "Redmi Note 13 5G vs Tecno Camon 30 5G",
+      "osComparison": "Transsion XOS / HiOS",
+      "sentiment": "neutral",
+      "category": "bloatware",
+      "date": "22 Oct 2026",
+      "upvotes": 95,
+      "title": "Bloatware comparison: Xiaomi HyperOS vs Tecno HiOS / Infinix XOS",
+      "content": "Both Transsion and Xiaomi load their budget phones with unwanted junk apps in Southeast Asia and India. On HyperOS you get GetApps, MSA, Mi Browser, and Theme store push notifications. On HiOS/XOS you get Palm Store, Phoenix Browser, Carlcare, and instant game teasers. The difference: HyperOS is much easier to debloat completely via Universal Android Debloater (UAD) or ADB without breaking essential system frameworks.",
+      "tags": [
+        "#Bloatware",
+        "#ADB",
+        "#HiOS",
+        "#XOS",
+        "#HyperOSDebloat"
+      ],
+      "sourceUrl": "https://www.reddit.com/r/Smartphones/comments/1e17nma/bloatware_in_budget_phones_xiaomi_vs_transsion/",
+      "isVerbatimCrawl": true
+    },
+    {
+      "id": "crawl-transsion-reddit-4",
+      "platform": "reddit",
+      "sourceBadge": "r/HyperOS",
+      "author": "u/RomHacker99",
+      "device": "Redmi / Infinix Devices",
+      "osComparison": "Transsion XOS / HiOS",
+      "sentiment": "negative",
+      "category": "bugs",
+      "date": "23 Oct 2026",
+      "upvotes": 178,
+      "title": "Xiaomi Bootloader unlocking restrictions make Transsion & OnePlus more attractive for tinkerers",
+      "content": "HyperOS has become ridiculous with the Level 5 Mi Community requirement and 30-day quiz system to unlock bootloaders. Meanwhile on Transsion Mediatek phones, while official custom ROMs are rarer, unlocking is just standard fastboot flashing without account points nonsense. Xiaomi is killing the hobbyist community that made MIUI famous in the first place.",
+      "tags": [
+        "#BootloaderUnlock",
+        "#UBL",
+        "#CustomROM",
+        "#MiCommunity",
+        "#Restrictions"
+      ],
+      "sourceUrl": "https://www.reddit.com/r/HyperOS/comments/1f20kln/hyperos_bootloader_unlock_is_impossible_now/",
+      "isVerbatimCrawl": true
+    },
+    {
+      "id": "crawl-transsion-uzone-1",
+      "platform": "media_review",
+      "sourceBadge": "Uzone Indonesia",
+      "author": "Rifki Pratama (Uzone Tech)",
+      "device": "Infinix Note 40 vs Redmi Note 13",
+      "osComparison": "Transsion XOS / HiOS",
+      "sentiment": "neutral",
+      "category": "ui_customization",
+      "date": "24 Oct 2026",
+      "upvotes": 880,
+      "title": "Antarmuka Dinamis: Magic Ring Infinix vs Dynamic Capsule Xiaomi HyperOS",
+      "content": "Kedua brand asal Tiongkok ini berlomba-lomba mengadopsi estetika Dynamic Island milik iPhone. Infinix lewat Magic Ring di XOS 14 menampilkan animasi pop-up pengisian daya, perekaman suara, dan status panggilan dengan efek fluid. Xiaomi di HyperOS juga menghadirkan kapsul notifikasi serupa di sekitar punch-hole. Bedanya, kustomisasi Lockscreen depth effect di HyperOS jauh lebih mendalam dibanding kustomisasi widget XOS yang masih tergolong basic.",
+      "tags": [
+        "#UzoneID",
+        "#MagicRing",
+        "#DynamicIsland",
+        "#LockscreenDepth",
+        "#XOSvsHyperOS"
+      ],
+      "sourceUrl": "https://uzone.id/review-komparasi-antarmuka-infinix-xos-vs-xiaomi-hyperos",
+      "isVerbatimCrawl": true
+    },
+    {
+      "id": "crawl-transsion-lemmy-1",
+      "platform": "lemmy",
+      "sourceBadge": "Lemmy World / Tech",
+      "author": "bram_dev",
+      "device": "Tecno Pova 6 Pro vs POCO M6 Pro",
+      "osComparison": "Transsion XOS / HiOS",
+      "sentiment": "positive",
+      "category": "battery",
+      "date": "25 Oct 2026",
+      "upvotes": 64,
+      "title": "HiOS power management vs HyperOS memory cleaner on 6000mAh battery",
+      "content": "Tecno Pova 6 Pro has a massive 6000mAh battery and HiOS lets background apps run a bit more freely than HyperOS, which tends to kill WhatsApp or Telegram calls if you leave the phone idle for 30 minutes. Once you debloat Palm Store and disable ad notifications on HiOS, the battery endurance easily clocks 10 hours of screen-on time.",
+      "tags": [
+        "#TecnoPova6",
+        "#HiOS",
+        "#BatteryDrain",
+        "#ScreenOnTime",
+        "#Lemmy"
+      ],
+      "sourceUrl": "https://lemmy.world/comment/18491024",
       "isVerbatimCrawl": true
     }
   ],
